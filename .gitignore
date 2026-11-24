@@ -5,4 +5,3 @@ __pycache__/
 *.pyc
 data/app.db
 data/uploads/
-logs/prototype_runs.jsonl

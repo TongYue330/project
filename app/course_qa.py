@@ -9,18 +9,28 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 
 from .prototype_config import (
-    ANSWER_STATUSES, DEFAULT_PROFILE, DIRECT, DIRECT_PROMPT, OUTPUT_PROMPT, PrototypeConfig,
+    ANSWER_STATUSES, DEFAULT_PROFILE, DIRECT, DIRECT_PROMPT, GROUNDED_PROMPT, OUTPUT_PROMPT,
+    PROFILES, PrototypeConfig,
 )
+from .rag import retrieve
 
 
 FAILURE_MESSAGES = {
     "empty_input": "请输入题目文字。",
     "input_too_long": "题目超过字数限制，请精简后再提交。",
+    "retrieval_error": "本地答疑资料读取失败，请稍后重试。",
     "missing_key": "模型服务尚未配置，请联系项目维护者。",
     "timeout": "模型响应超时，请稍后重试。",
     "http_error": "模型服务暂时不可用，请稍后重试。",
     "network_error": "模型连接失败，请稍后重试。",
     "invalid_output": "模型返回格式异常，请稍后重试。",
+    "invalid_citations": "模型返回的引用无法核实，请稍后重试。",
+}
+
+NON_ANSWER_MESSAGES = {
+    "needs_clarification": "请补充完整题干、已知条件或需要解释的步骤。",
+    "insufficient_evidence": "现有资料无法支持这个答案。请补充资料或核对课程通知。",
+    "out_of_scope": "此原型仅处理课程作业和答疑系统使用问题。",
 }
 
 
@@ -41,6 +51,7 @@ class Outcome:
     steps: list = field(default_factory=list)
     citations: list = field(default_factory=list)
     sources: list = field(default_factory=list)
+    retrieved: dict = field(default_factory=dict)
     stage: str = "input"
     error: str = ""
     http_status: int | None = None
@@ -48,6 +59,7 @@ class Outcome:
     elapsed_ms: int = 0
     usage: dict = field(default_factory=dict)
     raw_output: str = ""
+    feedback_completed: bool = False
 
     def trace(self):
         return {
@@ -55,7 +67,9 @@ class Outcome:
             "stage": self.stage, "status": self.status, "error": self.error,
             "http_status": self.http_status, "calls": self.calls,
             "elapsed_ms": self.elapsed_ms, "usage": self.usage,
-            "sources": self.sources, "citations": [cite["source_id"] for cite in self.citations],
+            "sources": self.sources, "retrieval_scores": self.retrieved,
+            "citations": [cite["source_id"] for cite in self.citations],
+            "feedback_completed": self.feedback_completed,
         }
 
 
@@ -85,14 +99,16 @@ def request_model(messages, config):
         raise ModelFailure(code) from exc
 
 
-def _parse_output(raw):
+def _parse_output(raw, *, complete_feedback=False):
     content = json.loads(raw)
     if not isinstance(content, dict) or set(content) != {"status", "answer", "steps", "citations"}:
         raise ValueError("expected four structured output fields")
     status, answer, steps, citations = (content[key] for key in ("status", "answer", "steps", "citations"))
     if not isinstance(status, str) or status not in ANSWER_STATUSES:
         raise ValueError("invalid status")
-    if not isinstance(answer, str) or not answer.strip():
+    if not isinstance(answer, str) or (
+        not answer.strip() and (not complete_feedback or status == "answered")
+    ):
         raise ValueError("empty answer")
     if not isinstance(steps, list) or not all(isinstance(step, str) and step.strip() for step in steps):
         raise ValueError("invalid steps")
@@ -109,8 +125,18 @@ def _parse_output(raw):
     return status, answer.strip(), [step.strip() for step in steps], citations
 
 
+def _validate_evidence(profile, status, citations, sources):
+    if profile == DIRECT and citations:
+        raise ModelFailure("invalid_citations")
+    if profile != DIRECT and status == "answered":
+        if not citations or any(
+            cite["quote"] not in sources.get(cite["source_id"], "") for cite in citations
+        ):
+            raise ModelFailure("invalid_citations")
+
+
 def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
-    if profile != DIRECT:
+    if profile not in PROFILES:
         raise ValueError("unknown prototype profile")
     config = config or PrototypeConfig.from_env()
     result = Outcome(profile, config.model)
@@ -122,9 +148,26 @@ def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
         if len(question) > config.max_question_chars:
             raise ModelFailure("input_too_long")
 
+        sources = {}
+        prompt = DIRECT_PROMPT
+        user_input = question
+        if profile != DIRECT:
+            result.stage = "retrieval"
+            try:
+                chunks = retrieve(question, config.top_k, min_score=config.min_keyword_score, skip_headings=True)
+            except (OSError, UnicodeError) as exc:
+                raise ModelFailure("retrieval_error") from exc
+            sources = {chunk["id"]: chunk["text"] for chunk in chunks}
+            result.sources = list(sources)
+            result.retrieved = {chunk["id"]: chunk["score"] for chunk in chunks}
+            prompt = GROUNDED_PROMPT
+            user_input = json.dumps({
+                "question": question,
+                "references": [{"source_id": chunk_id, "text": text} for chunk_id, text in sources.items()],
+            }, ensure_ascii=False)
         messages = [
-            {"role": "system", "content": OUTPUT_PROMPT + DIRECT_PROMPT},
-            {"role": "user", "content": question},
+            {"role": "system", "content": OUTPUT_PROMPT + prompt},
+            {"role": "user", "content": user_input},
         ]
         result.stage = "model"
         if not config.api_key:
@@ -138,9 +181,13 @@ def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
         }
         result.model = response.get("model") or config.model
         result.raw_output = response["choices"][0]["message"]["content"]
-        status, answer, steps, citations = _parse_output(result.raw_output)
-        if citations:
-            raise ValueError("direct model has no sources")
+        status, answer, steps, citations = _parse_output(
+            result.raw_output, complete_feedback=profile != DIRECT,
+        )
+        _validate_evidence(profile, status, citations, sources)
+        if not answer:
+            answer = NON_ANSWER_MESSAGES[status]
+            result.feedback_completed = True
         result.status, result.answer, result.steps, result.citations = status, answer, steps, citations
         result.stage = "complete"
     except ModelFailure as exc:

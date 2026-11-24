@@ -21,11 +21,14 @@ def _terms(text):
         if len(word) >= 4 and not word.isascii():
             terms.update(word[i:i+2] for i in range(len(word)-1))
     return {w for w in terms if w.strip()}
-def retrieve(question, top_k=3):
+def retrieve(question, top_k=3, *, min_score=0, skip_headings=False):
     qt=_terms(question); ranked=[]
     for c in load_knowledge_base():
+        if skip_headings and all(line.lstrip().startswith("#") for line in c["text"].splitlines()):
+            continue
         overlap=qt & _terms(c["text"]); score=len(overlap)/max(len(qt),1)
-        if score: ranked.append({**c,"score":round(score,4),"matched_terms":sorted(overlap)})
+        if score and score >= min_score:
+            ranked.append({**c,"score":round(score,4),"matched_terms":sorted(overlap)})
     ranked.sort(key=lambda x:(x["score"],len(x["matched_terms"])), reverse=True)
     return ranked[:top_k]
 def build_prompt(question, contexts, history=None, use_rag=True):

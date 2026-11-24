@@ -5,7 +5,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, curren
 from . import models
 from .ai_mock import mock_answer
 from .course_qa import FAILURE_MESSAGES, answer_course_question
-from .prototype_config import DEFAULT_PROFILE
+from .prototype_config import DEFAULT_PROFILE, DIRECT
 from .rag import answer_question
 
 bp = Blueprint('main', __name__)
@@ -32,7 +32,7 @@ def upload():
             if result.citations:
                 references = '\n'.join(f'[{cite["source_id"]}] {cite["quote"]}' for cite in result.citations)
                 answer += '\n\n引用依据\n' + references
-            elif result.profile == 'direct-v1':
+            elif result.profile == DIRECT:
                 answer += '\n\n直接模型回答，未检索课程资料。'
             try:
                 question_id = models.save_text_exchange(

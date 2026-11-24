@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -10,12 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app.course_qa import answer_course_question
-from app.prototype_config import DEFAULT_PROFILE, PrototypeConfig
+from app.prototype_config import DEFAULT_PROFILE, PROFILES, PrototypeConfig
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", default=DEFAULT_PROFILE)
+    parser.add_argument("--profile", choices=PROFILES, default=DEFAULT_PROFILE)
     parser.add_argument("--cases", type=Path, default=ROOT / "tests/fixtures/prototype_cases.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case", action="append", help="Run only this case ID. Repeat to select more.")
