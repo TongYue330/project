@@ -6,10 +6,23 @@
 {% endif %}
 <form method="post" action="{{ url_for('main.upload') }}">
     <label>请输入题目文字：</label>
-    <textarea name="text" rows="5" placeholder="例如：请解释快速排序的时间复杂度"></textarea>
-    <label><input type="radio" name="mode" value="llm" checked> 千问模型 + RAG</label>
+    <textarea name="text" rows="5" placeholder="例如：SQLite 用 LEFT JOIN 时，没有匹配项会怎样？">{{ question_text|default('') }}</textarea>
+    <label><input type="radio" name="mode" value="prototype" checked> 课程答疑原型</label>
+    <label><input type="radio" name="mode" value="llm"> 实验五千问模式</label>
     <label><input type="radio" name="mode" value="mock"> 本地模拟模式</label>
     <label><input type="checkbox" name="use_rag" checked> 使用课程资料检索</label>
     <button type="submit">提交</button>
 </form>
+{% if outcome %}
+<section aria-live="polite">
+    <h3>{{ {'answered': '解答结果', 'needs_clarification': '请补充题目信息', 'insufficient_evidence': '资料不足', 'out_of_scope': '超出答疑范围'}[outcome.status] }}</h3>
+    <p>{{ outcome.answer }}</p>
+    {% for step in outcome.steps %}
+    <div class="step">{{ step }}</div>
+    {% endfor %}
+    {% for cite in outcome.citations %}
+    <p>[{{ cite.source_id }}] {{ cite.quote }}</p>
+    {% endfor %}
+</section>
+{% endif %}
 {% endblock %}

@@ -12,7 +12,7 @@
     {% for step in data.answer.steps %}
     <div class="step">{{ step }}</div>
     {% endfor %}
-    <p>{{ data.answer.content }}</p>
+    <p class="answer-content">{{ data.answer.content }}</p>
     {% if data.answer.is_low_confidence %}
     <p class="warn">此解答由AI生成，建议与同学或老师核对。</p>
     {% endif %}

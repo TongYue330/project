@@ -1,6 +1,8 @@
 venv/
 .env
+APIkey.txt
 __pycache__/
 *.pyc
 data/app.db
 data/uploads/
+logs/prototype_runs.jsonl

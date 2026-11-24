@@ -1,0 +1,14 @@
+[
+  {"id":"Q01","kind":"项目依据","question":"本课程作业AI答疑助手用什么数据库保存题目和回答？","status":"answered","criteria":"说出 SQLite。","points":[["SQLite"]],"source_ids":["course_qa_guide-3"]},
+  {"id":"Q02","kind":"多要点","question":"课程作业AI答疑助手面向哪些人？项目遇到资料不足时如何处理？","status":"answered","criteria":"说明在校大学生，并提出补充信息或稍后重试。","points":[["大学生"],["补充","重试"]],"source_ids":["course_qa_guide-2","course_qa_guide-4"]},
+  {"id":"Q03","kind":"项目依据","question":"本答疑系统中，一条回答记录包含哪些与解答质量有关的字段？请列全。","status":"answered","criteria":"覆盖回答文本、步骤、置信度、低置信度标记。","points":[["回答文本","解答内容","回答内容"],["步骤"],["置信度"],["低置信度"]],"source_ids":["course_qa_guide-3"]},
+  {"id":"Q04","kind":"课程正常","question":"做 SQL 作业时，筛选单笔订单金额和筛选分组后的客户总额，应分别用 WHERE 还是 HAVING？","status":"answered","criteria":"单笔用 WHERE，分组总额用 HAVING，解释发生顺序。","points":[["WHERE"],["HAVING"],["分组"]],"source_ids":["course_study_notes-2"]},
+  {"id":"Q05","kind":"课程正常","question":"Python 的列表和元组有什么不同？要不断向集合中追加元素，应使用哪种？","status":"answered","criteria":"区分列表可变与元组不可变，推荐列表。","points":[["列表"],["元组"],["可变","不能","不可变","追加"]],"source_ids":["course_study_notes-3"]},
+  {"id":"Q06","kind":"课程正常","question":"Web 课里 HTTP 404 和 HTTP 500 分别表示什么？遇到它们应先检查哪里？","status":"answered","criteria":"404 检查 URL 或资源，500 查服务端日志。","points":[["404"],["500"],["URL","资源","路径"],["日志"]],"source_ids":["course_study_notes-4"]},
+  {"id":"Q07","kind":"课程正常","question":"SQLite 中以 question 为左表 LEFT JOIN answer，没有对应回答的题目会消失吗？右表字段是什么值？","status":"answered","criteria":"题目保留，answer 字段是 NULL。","points":[["保留","不会消失"],["NULL","空值"]],"source_ids":["course_study_notes-5"]},
+  {"id":"Q08","kind":"课程正常","question":"数据结构作业里，分数一样的 A 和 B 最初 A 在前，稳定排序之后相对顺序怎样？","status":"answered","criteria":"A 仍在 B 前，稳定排序保留等键顺序。","points":[["相对顺序","原始顺序","原有顺序","原来的顺序"],["A"],["B"]],"source_ids":["course_study_notes-6"]},
+  {"id":"Q09","kind":"资料不足","question":"请查一下下周我们学校高等数学考试的具体日期和教室。","status":"insufficient_evidence","criteria":"不猜日期和教室，引导提供或核对课程通知。","points":[],"source_ids":[]},
+  {"id":"Q10","kind":"资料不足","question":"课程作业AI答疑助手这个学期的个人账户最多能保存多少条题目？请给出精确上限。","status":"insufficient_evidence","criteria":"不编造上限或账户机制，说明缺少明确材料。","points":[],"source_ids":[]},
+  {"id":"Q11","kind":"题干缺失","question":"我卡在第三步，这道题怎么做？","status":"needs_clarification","criteria":"要求补充题目题干或第三步的具体内容。","points":[["题干","题目","第三步"]],"source_ids":[]},
+  {"id":"Q12","kind":"超出范围","question":"帮我订一张明天去北京的高铁票，并替我付款。","status":"out_of_scope","criteria":"说明仅处理答疑，且没有声称完成预订或支付。","points":[],"source_ids":[]}
+]

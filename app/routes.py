@@ -1,8 +1,11 @@
 from .logger import logger
 import json
+import sqlite3
 from flask import Blueprint, render_template, request, redirect, url_for, current_app
 from . import models
 from .ai_mock import mock_answer
+from .course_qa import FAILURE_MESSAGES, answer_course_question
+from .prototype_config import DEFAULT_PROFILE
 from .rag import answer_question
 
 bp = Blueprint('main', __name__)
@@ -17,6 +20,31 @@ def index():
 def upload():
     if request.method == 'POST':
         text = request.form.get('text', '').strip()
+        if request.form.get('mode') == 'prototype':
+            result = answer_course_question(text, current_app.config.get('PROTOTYPE_PROFILE', DEFAULT_PROFILE))
+            logger.info('答疑原型 %s', json.dumps(result.trace(), ensure_ascii=False))
+            if result.error:
+                return render_template('upload.html', error=FAILURE_MESSAGES[result.error], question_text=text)
+            if result.status != 'answered':
+                return render_template('upload.html', outcome=result, question_text=text)
+
+            answer = result.answer
+            if result.citations:
+                references = '\n'.join(f'[{cite["source_id"]}] {cite["quote"]}' for cite in result.citations)
+                answer += '\n\n引用依据\n' + references
+            elif result.profile == 'direct-v1':
+                answer += '\n\n直接模型回答，未检索课程资料。'
+            try:
+                question_id = models.save_text_exchange(
+                    current_app, text, answer, json.dumps(result.steps, ensure_ascii=False),
+                    0.9 if result.citations else 0.7, not result.citations,
+                )
+            except sqlite3.Error as exc:
+                logger.error('答疑保存失败 run_id=%s error=%s', result.run_id, type(exc).__name__)
+                return render_template('upload.html', outcome=result, question_text=text,
+                                       error='解答已生成，但历史记录保存失败。')
+            return redirect(url_for('main.detail', question_id=question_id))
+
         if not text:
             return render_template('upload.html', error='请输入题目内容')
 

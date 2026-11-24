@@ -11,3 +11,4 @@ th { background: #D6EAF8; }
 .step { background: #FEF9E7; padding: 8px; margin: 5px 0; border-left: 3px solid #B7950B; }
 textarea { width: 100%; font-family: inherit; }
 .hint { color: #888; font-size: 0.9em; }
+.answer-content { white-space: pre-wrap; overflow-wrap: anywhere; }
