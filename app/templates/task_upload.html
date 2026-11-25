@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>上传题目</h2>
+<form id="start-task" data-api="{{ url_for('answer_tasks.new_task') }}">
+    <label for="question">请输入题目文字</label>
+    <textarea id="question" name="question" rows="5" maxlength="{{ max_question }}" required
+              placeholder="例如：做 SQL 作业时，WHERE 和 HAVING 分别在哪里筛选？"></textarea>
+    <div class="task-actions">
+        <button class="btn" type="submit" value="ai">生成 AI 解答</button>
+        <button class="task-secondary" type="submit" value="manual">填写人工解答</button>
+    </div>
+    <p class="error" id="task-error" role="alert"></p>
+</form>
+{% if recent %}
+<h3>本浏览器的近期任务</h3>
+<ul class="task-list">
+    {% for item in recent %}
+    <li><a href="{{ url_for('answer_tasks.task_page', task_id=item.id) }}">{{ item.question | truncate(65) }}</a>
+        <span>{{ labels[item.status] }}</span></li>
+    {% endfor %}
+</ul>
+{% endif %}
+<noscript>请开启 JavaScript 后提交题目并查看处理状态。</noscript>
+<script src="{{ url_for('static', filename='js/answer_tasks.js') }}" defer></script>
+{% endblock %}

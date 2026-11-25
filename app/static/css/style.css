@@ -12,3 +12,14 @@ th { background: #D6EAF8; }
 textarea { width: 100%; font-family: inherit; }
 .hint { color: #888; font-size: 0.9em; }
 .answer-content { white-space: pre-wrap; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+.task-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0; }
+.task-actions .btn { margin: 0; border: 0; font: inherit; cursor: pointer; }
+.task-actions button:disabled { cursor: wait; opacity: .65; }
+.task-secondary { border: 1px solid #8294a0; border-radius: 4px; background: white; color: #23465d; font: inherit; padding: 7px 12px; cursor: pointer; }
+.task-state { border-left: 3px solid #2874a6; background: #eef5fa; padding: 12px 14px; }
+.task-state p { margin: 6px 0 0; }
+.task-list { padding-left: 1.25rem; }
+.task-list li { margin: 7px 0; overflow-wrap: anywhere; }
+.task-list span { color: #526573; margin-left: 10px; }
+#start-task textarea, #answer-task textarea { display: block; box-sizing: border-box; padding: 8px; margin: 6px 0 12px; resize: vertical; font-size: 1rem; }

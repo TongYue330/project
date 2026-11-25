@@ -40,6 +40,8 @@ def init_db(app):
 
     conn.commit()
     conn.close()
+    from .answer_tasks import init_answer_tasks
+    init_answer_tasks(app)
     logger.info('数据库初始化完成')
 
 
@@ -73,16 +75,20 @@ def insert_answer(app, question_id, content, steps_json=None,
 
 def save_text_exchange(app, question, answer, steps_json, confidence, low_confidence):
     with closing(get_db(app)) as conn, conn:
-        cursor = conn.execute(
-            'INSERT INTO question (input_type, content) VALUES (?, ?)', ('text', question)
-        )
-        question_id = cursor.lastrowid
-        conn.execute(
-            'INSERT INTO answer (question_id, content, steps_json, confidence, is_low_confidence) '
-            'VALUES (?, ?, ?, ?, ?)',
-            (question_id, answer, steps_json, confidence, int(low_confidence))
-        )
-        return question_id
+        return insert_text_exchange(conn, question, answer, steps_json, confidence, low_confidence)
+
+
+def insert_text_exchange(conn, question, answer, steps_json, confidence, low_confidence):
+    cursor = conn.execute(
+        'INSERT INTO question (input_type, content) VALUES (?, ?)', ('text', question)
+    )
+    question_id = cursor.lastrowid
+    conn.execute(
+        'INSERT INTO answer (question_id, content, steps_json, confidence, is_low_confidence) '
+        'VALUES (?, ?, ?, ?, ?)',
+        (question_id, answer, steps_json, confidence, int(low_confidence))
+    )
+    return question_id
 
 
 def list_questions_with_answers(app):

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+{% if missing %}
+<h2>无法打开答疑任务</h2>
+<p role="alert">{{ missing }}</p>
+<a href="{{ url_for('main.upload') }}">返回上传题目</a>
+{% else %}
+<section id="answer-task" data-api="{{ url_for('answer_tasks.task_status', task_id=task.id) }}"
+      data-create="{{ url_for('answer_tasks.new_task') }}">
+    <h2>答疑任务</h2>
+    <p id="task-question" class="answer-content">{{ task.question }}</p>
+    <p class="hint">任务编号 {{ task.id }}</p>
+    <div id="task-state" class="task-state" role="status" aria-live="polite">
+        <strong id="task-label">{{ task.label }}</strong>
+        <p id="task-message" class="answer-content">{{ task.message }}</p>
+    </div>
+    <p id="task-error" class="error" role="alert"></p>
+    <section id="review-form" hidden>
+        <p id="review-warning" class="warn">请核对解答和引用。你可以编辑正文和步骤，确认后再保存。</p>
+        <h3 id="evidence-heading" hidden>AI 草稿引用</h3>
+        <ul id="evidence" class="task-list" hidden></ul>
+        <label for="answer">解答正文</label>
+        <textarea id="answer" rows="5" maxlength="4000"></textarea>
+        <label for="steps">解题步骤（选填，每行一步）</label>
+        <textarea id="steps" rows="4" maxlength="2500"></textarea>
+        <div class="task-actions"><button class="btn" id="save-task" type="button">确认保存</button></div>
+    </section>
+    <section id="retry-form" hidden>
+        <label for="revision">修改题目后可重新生成</label>
+        <textarea id="revision" rows="4" maxlength="{{ max_question }}"></textarea>
+        <div class="task-actions">
+            <button class="btn" id="retry-task" type="button">重新生成</button>
+            <button class="task-secondary" id="manual-task" type="button">填写人工解答</button>
+        </div>
+    </section>
+    <div class="task-actions">
+        <button class="task-secondary" id="cancel-task" type="button" hidden>取消任务</button>
+        <a class="btn" id="saved-record" hidden>查看已保存解答</a>
+        <a href="{{ url_for('main.upload') }}">返回上传题目</a>
+    </div>
+</section>
+<script type="application/json" id="initial-task">{{ task | tojson }}</script>
+<script src="{{ url_for('static', filename='js/answer_tasks.js') }}" defer></script>
+{% endif %}
+{% endblock %}

@@ -10,6 +10,10 @@ def create_app():
     app.config['UPLOAD_FOLDER'] = os.path.join(base_dir, 'data', 'uploads')
 
     from . import routes
+    from .answer_task_routes import bp as answer_tasks_bp
+    from .answer_tasks import install_worker
     app.register_blueprint(routes.bp)
+    app.register_blueprint(answer_tasks_bp)
+    install_worker(app)
 
     return app

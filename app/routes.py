@@ -7,6 +7,7 @@ from .ai_mock import mock_answer
 from .course_qa import FAILURE_MESSAGES, answer_course_question
 from .prototype_config import DEFAULT_PROFILE, DIRECT
 from .rag import answer_question
+from .answer_task_routes import upload_page
 
 bp = Blueprint('main', __name__)
 
@@ -70,7 +71,7 @@ def upload():
         )
         return redirect(url_for('main.detail', question_id=qid))
 
-    return render_template('upload.html')
+    return upload_page()
 
 
 @bp.route('/history')
