@@ -23,25 +23,34 @@ function showError(error) {
         : error.message;
 }
 
-function getCreationRequest() {
-    let previous;
-    return (question, mode, parentId) => {
-        const signature = JSON.stringify([question, mode, parentId]);
-        if (!previous || previous.signature !== signature) {
-            previous = { signature, key: crypto.randomUUID().replaceAll("-", "") };
-        }
-        return { question, mode, request_key: previous.key, parent_id: parentId };
-    };
+function readSession(key) {
+    try { return JSON.parse(sessionStorage.getItem(key)); } catch (_) { return null; }
 }
 
-const creationRequest = getCreationRequest();
+function writeSession(key, value) {
+    try {
+        if (value === null) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, JSON.stringify(value));
+    } catch (_) { /* the workflow also runs without local browser storage */ }
+}
+
+let previousRequest;
 async function openNewTask(api, input, mode, parentId = null) {
     const question = input.value.trim();
     if (!question) {
         input.focus();
         throw new Error("请输入题目文字。");
     }
-    const task = await requestTask(api, creationRequest(question, mode, parentId));
+    const storageKey = "course-answer-submit:" + (parentId ?? "new");
+    const signature = JSON.stringify([question, mode, parentId]);
+    const previous = previousRequest?.signature === signature ? previousRequest : readSession(storageKey);
+    previousRequest = previous?.signature === signature
+        ? previous : { signature, key: crypto.randomUUID().replaceAll("-", "") };
+    writeSession(storageKey, previousRequest);
+    const task = await requestTask(api, {
+        question, mode, request_key: previousRequest.key, parent_id: parentId,
+    });
+    writeSession(storageKey, null);
     location.assign(task.url);
 }
 
@@ -100,7 +109,7 @@ function bindTask(root) {
         lastStatus = status;
         if (retryable.has(status)) revision.value = task.question;
         if (reviewable) {
-            const saved = readDraft();
+            const saved = readSession(draftKey);
             answer.value = saved?.answer ?? task.answer;
             steps.value = saved?.steps ?? task.steps.join("\n");
             byId("review-warning").textContent = status === "manual"
@@ -114,22 +123,12 @@ function bindTask(root) {
             byId("evidence-heading").hidden = evidence.hidden = !task.evidence.length;
         }
         if (status === "saved" || status === "cancelled") {
-            try { sessionStorage.removeItem(draftKey); } catch (_) { /* storage is optional */ }
-        }
-    }
-
-    function readDraft() {
-        try {
-            return JSON.parse(sessionStorage.getItem(draftKey));
-        } catch (_) {
-            return null;
+            writeSession(draftKey, null);
         }
     }
 
     function rememberDraft() {
-        try {
-            sessionStorage.setItem(draftKey, JSON.stringify({ answer: answer.value, steps: steps.value }));
-        } catch (_) { /* the current editor still works */ }
+        writeSession(draftKey, { answer: answer.value, steps: steps.value });
     }
 
     function schedule(delay = 500) {

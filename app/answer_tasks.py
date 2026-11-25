@@ -19,6 +19,7 @@ TASK_MESSAGES = {
     "internal": "生成过程发生错误。可以重新生成或填写人工解答。",
 }
 STATE_BY_OUTCOME = {"answered": "review"}
+VISIBLE_TASK = "(status IN ('waiting','processing') OR updated_at >= datetime('now', '-7 days'))"
 
 
 class TaskError(ValueError):
@@ -67,7 +68,9 @@ def _prune(conn):
 
 
 def _task(conn, owner, task_id):
-    row = conn.execute("SELECT * FROM answer_task WHERE owner=? AND id=?", (owner, task_id)).fetchone()
+    row = conn.execute(
+        f"SELECT * FROM answer_task WHERE owner=? AND id=? AND {VISIBLE_TASK}", (owner, task_id)
+    ).fetchone()
     if row is None:
         raise TaskError("此任务不存在、已过期或属于另一个浏览器。请重新提交题目。", 404)
     return row

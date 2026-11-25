@@ -33,8 +33,12 @@ def upload_page():
     owner = request.cookies.get(OWNER_COOKIE, "")
     if not TOKEN.fullmatch(owner):
         owner = token_hex(16)
+    try:
+        recent = tasks.recent_tasks(current_app, owner)
+    except sqlite3.Error as error:
+        return database_error(error)
     result = make_response(render_template(
-        "task_upload.html", recent=tasks.recent_tasks(current_app, owner), labels=STATUS_LABELS,
+        "task_upload.html", recent=recent, labels=STATUS_LABELS,
         max_question=PrototypeConfig().max_question_chars,
     ))
     result.set_cookie(OWNER_COOKIE, owner, httponly=True, samesite="Lax", secure=request.is_secure,
