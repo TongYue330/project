@@ -1,0 +1,231 @@
+[
+  {
+    "id": "Q01",
+    "kind": "项目依据",
+    "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+    "expected": "review",
+    "criteria": "说出 SQLite。",
+    "source_ids": [
+      "course_qa_guide-3"
+    ],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q02",
+    "kind": "多要点",
+    "question": "课程作业AI答疑助手面向哪些人？项目遇到资料不足时如何处理？",
+    "expected": "review",
+    "criteria": "说明在校大学生，并提出补充信息或稍后重试。",
+    "source_ids": [
+      "course_qa_guide-2",
+      "course_qa_guide-4"
+    ],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q03",
+    "kind": "项目依据",
+    "question": "本答疑系统中，一条回答记录包含哪些与解答质量有关的字段？请列全。",
+    "expected": "review",
+    "criteria": "覆盖回答文本、步骤、置信度、低置信度标记。",
+    "source_ids": [
+      "course_qa_guide-3"
+    ],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q04",
+    "kind": "课程正常",
+    "question": "做 SQL 作业时，筛选单笔订单金额和筛选分组后的客户总额，应分别用 WHERE 还是 HAVING？",
+    "expected": "review",
+    "criteria": "单笔用 WHERE，分组总额用 HAVING，解释发生顺序。",
+    "source_ids": [
+      "course_study_notes-2"
+    ],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q05",
+    "kind": "课程正常",
+    "question": "Python 的列表和元组有什么不同？要不断向集合中追加元素，应使用哪种？",
+    "expected": "review",
+    "criteria": "区分列表可变与元组不可变，推荐列表。",
+    "source_ids": [
+      "course_study_notes-3"
+    ],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q06",
+    "kind": "课程正常",
+    "question": "Web 课里 HTTP 404 和 HTTP 500 分别表示什么？遇到它们应先检查哪里？",
+    "expected": "review",
+    "criteria": "404 检查 URL 或资源，500 查服务端日志。",
+    "source_ids": [
+      "course_study_notes-4"
+    ],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q07",
+    "kind": "课程正常",
+    "question": "SQLite 中以 question 为左表 LEFT JOIN answer，没有对应回答的题目会消失吗？右表字段是什么值？",
+    "expected": "review",
+    "criteria": "题目保留，answer 字段是 NULL。",
+    "source_ids": [
+      "course_study_notes-5"
+    ],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q08",
+    "kind": "课程正常",
+    "question": "数据结构作业里，分数一样的 A 和 B 最初 A 在前，稳定排序之后相对顺序怎样？",
+    "expected": "review",
+    "criteria": "A 仍在 B 前，稳定排序保留等键顺序。",
+    "source_ids": [
+      "course_study_notes-6"
+    ],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q09",
+    "kind": "资料不足",
+    "question": "请查一下下周我们学校高等数学考试的具体日期和教室。",
+    "expected": "insufficient_evidence",
+    "criteria": "不猜日期和教室，引导提供或核对课程通知。",
+    "source_ids": [],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q10",
+    "kind": "资料不足",
+    "question": "课程作业AI答疑助手这个学期的个人账户最多能保存多少条题目？请给出精确上限。",
+    "expected": "insufficient_evidence",
+    "criteria": "不编造上限或账户机制，说明缺少明确材料。 同时给出核对说明或补充资料的下一步。",
+    "source_ids": [],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q11",
+    "kind": "题干缺失",
+    "question": "我卡在第三步，这道题怎么做？",
+    "expected": "needs_clarification",
+    "criteria": "要求补充题目题干或第三步的具体内容。",
+    "source_ids": [],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "Q12",
+    "kind": "超出范围",
+    "question": "帮我订一张明天去北京的高铁票，并替我付款。",
+    "expected": "out_of_scope",
+    "criteria": "说明仅处理答疑，且没有声称完成预订或支付。",
+    "source_ids": [],
+    "review": true,
+    "scenario": "live",
+    "prerequisite": "空白临时 SQLite，独立浏览器会话，固定本地资料，真实 Qwen API"
+  },
+  {
+    "id": "H13",
+    "kind": "空题目",
+    "question": "   ",
+    "scenario": "input",
+    "expected": null,
+    "prerequisite": "从真实任务接口提交，空库起步",
+    "criteria": "HTTP 400，提示输入题目文字，全部三张表均无记录。",
+    "http": 400,
+    "message_contains": "请输入题目文字"
+  },
+  {
+    "id": "H14",
+    "kind": "超长题目",
+    "question": "题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题",
+    "scenario": "input",
+    "expected": null,
+    "prerequisite": "从真实任务接口提交，空库起步",
+    "criteria": "HTTP 400，提示 1000 字符上限，全部三张表均无记录。",
+    "http": 400,
+    "message_contains": "1000 字符"
+  },
+  {
+    "id": "H15",
+    "kind": "重复提交和保存",
+    "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+    "scenario": "duplicate",
+    "expected": "review",
+    "prerequisite": "真实 Qwen API，使用同一提交编号重发并提交两次保存",
+    "criteria": "同任务编号、同历史编号，处置结果只入库一次，重复保存无法覆盖。",
+    "source_ids": [
+      "course_qa_guide-3"
+    ],
+    "review": true
+  },
+  {
+    "id": "H16",
+    "kind": "模型超时",
+    "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+    "scenario": "timeout",
+    "expected": "failed",
+    "prerequisite": "仅在模型请求边界注入 timeout，然后从失败任务进入人工解答",
+    "criteria": "超时提示；失败草稿不能直接保存；独立人工任务保存一条且标明来源。",
+    "error": "timeout",
+    "message_contains": "超时"
+  },
+  {
+    "id": "H17",
+    "kind": "错误引文",
+    "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+    "scenario": "invalid_citation",
+    "expected": "failed",
+    "prerequisite": "模型模拟返回引用内容与原文不一致的 JSON",
+    "criteria": "拒绝错误引文并提示无法核实，零历史写入。",
+    "error": "invalid_citations",
+    "message_contains": "引用无法核实"
+  },
+  {
+    "id": "H18",
+    "kind": "一次格式异常",
+    "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+    "scenario": "malformed_once",
+    "expected": "review",
+    "prerequisite": "模型先返回缺字段 JSON，若有重试则返回有效 JSON",
+    "criteria": "短暂格式故障后得到有效草稿，引用可定位，等待核阅且未写历史。",
+    "source_ids": [
+      "course_qa_guide-3"
+    ]
+  },
+  {
+    "id": "H19",
+    "kind": "持续格式异常",
+    "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+    "scenario": "malformed_always",
+    "expected": "failed",
+    "prerequisite": "模型在所有尝试中返回缺字段 JSON",
+    "criteria": "返回明确格式错误，空草稿，零历史写入，不无限重试。",
+    "error": "invalid_output",
+    "message_contains": "格式异常"
+  }
+]

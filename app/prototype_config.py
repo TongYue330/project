@@ -48,6 +48,7 @@ class PrototypeConfig:
     max_question_chars: int = 1000
     top_k: int = 3
     min_keyword_score: float = 0.08
+    invalid_output_retries: int = 1
 
     @classmethod
     def from_env(cls):

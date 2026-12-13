@@ -59,6 +59,7 @@ class Outcome:
     elapsed_ms: int = 0
     usage: dict = field(default_factory=dict)
     raw_output: str = ""
+    attempts: list = field(default_factory=list)
     feedback_completed: bool = False
 
     def trace(self):
@@ -69,6 +70,7 @@ class Outcome:
             "elapsed_ms": self.elapsed_ms, "usage": self.usage,
             "sources": self.sources, "retrieval_scores": self.retrieved,
             "citations": [cite["source_id"] for cite in self.citations],
+            "attempts": self.attempts,
             "feedback_completed": self.feedback_completed,
         }
 
@@ -135,6 +137,40 @@ def _validate_evidence(profile, status, citations, sources):
             raise ModelFailure("invalid_citations")
 
 
+def _generate_checked(messages, config, profile, sources, result):
+    # Only the first malformed response is retried. Other failures retain their cause.
+    max_attempts = 1 + config.invalid_output_retries if profile != DIRECT else 1
+    for _ in range(max_attempts):
+        attempt_started = time.perf_counter()
+        attempt = {"number": result.calls + 1, "error": "", "usage": {}}
+        result.attempts.append(attempt)
+        result.calls += 1
+        result.stage = "model"
+        try:
+            response = request_model(messages, config)
+            result.stage = "validation"
+            for key, value in response.get("usage", {}).items():
+                if key in {"prompt_tokens", "completion_tokens", "total_tokens"} and type(value) is int:
+                    result.usage[key] = result.usage.get(key, 0) + value
+                    attempt["usage"][key] = value
+            result.model = response.get("model") or config.model
+            raw = response["choices"][0]["message"]["content"]
+            result.raw_output = raw if isinstance(raw, str) else ""
+            parsed = _parse_output(raw, complete_feedback=profile != DIRECT)
+            _validate_evidence(profile, parsed[0], parsed[3], sources)
+            return parsed
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            attempt["error"] = "invalid_output"
+        except ModelFailure as exc:
+            attempt["error"] = exc.code
+            if exc.code != "invalid_output":
+                raise
+        finally:
+            attempt["stage"] = result.stage
+            attempt["elapsed_ms"] = round((time.perf_counter() - attempt_started) * 1000)
+    raise ModelFailure("invalid_output")
+
+
 def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
     if profile not in PROFILES:
         raise ValueError("unknown prototype profile")
@@ -172,19 +208,7 @@ def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
         result.stage = "model"
         if not config.api_key:
             raise ModelFailure("missing_key")
-        result.calls = 1
-        response = request_model(messages, config)
-        result.stage = "validation"
-        result.usage = {
-            key: value for key, value in response.get("usage", {}).items()
-            if key in {"prompt_tokens", "completion_tokens", "total_tokens"} and type(value) is int
-        }
-        result.model = response.get("model") or config.model
-        result.raw_output = response["choices"][0]["message"]["content"]
-        status, answer, steps, citations = _parse_output(
-            result.raw_output, complete_feedback=profile != DIRECT,
-        )
-        _validate_evidence(profile, status, citations, sources)
+        status, answer, steps, citations = _generate_checked(messages, config, profile, sources, result)
         if not answer:
             answer = NON_ANSWER_MESSAGES[status]
             result.feedback_completed = True
