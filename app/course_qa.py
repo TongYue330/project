@@ -1,6 +1,7 @@
 """Run the course Q&A prototype from the web form or the evaluation runner."""
 
 import json
+import re
 import socket
 import time
 from dataclasses import dataclass, field
@@ -32,6 +33,20 @@ NON_ANSWER_MESSAGES = {
     "insufficient_evidence": "现有资料无法支持这个答案。请补充资料或核对课程通知。",
     "out_of_scope": "此原型仅处理课程作业和答疑系统使用问题。",
 }
+
+
+CONTACT_FIELDS = (
+    (re.compile(r"(?<![A-Za-z0-9_.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[邮箱已隐藏]"),
+    (re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)"), "[手机号已隐藏]"),
+)
+
+
+def redact_model_text(text, config):
+    if config.api_key and len(config.api_key) >= 16:
+        text = text.replace(config.api_key, "[密钥已隐藏]")
+    for pattern, replacement in CONTACT_FIELDS:
+        text = pattern.sub(replacement, text)
+    return text
 
 
 class ModelFailure(Exception):
@@ -108,13 +123,15 @@ def _parse_output(raw, *, complete_feedback=False):
     status, answer, steps, citations = (content[key] for key in ("status", "answer", "steps", "citations"))
     if not isinstance(status, str) or status not in ANSWER_STATUSES:
         raise ValueError("invalid status")
-    if not isinstance(answer, str) or (
+    if not isinstance(answer, str) or len(answer.strip()) > 4000 or (
         not answer.strip() and (not complete_feedback or status == "answered")
     ):
         raise ValueError("empty answer")
-    if not isinstance(steps, list) or not all(isinstance(step, str) and step.strip() for step in steps):
+    if not isinstance(steps, list) or not all(
+        isinstance(step, str) and 0 < len(step.strip()) <= 600 for step in steps
+    ) or sum(len(step.strip()) for step in steps) + max(0, len(steps) - 1) > 2500:
         raise ValueError("invalid steps")
-    if not isinstance(citations, list) or any(
+    if not isinstance(citations, list) or len(citations) > 12 or any(
         not isinstance(cite, dict) or set(cite) != {"source_id", "quote"}
         or not all(isinstance(value, str) and value.strip() for value in cite.values())
         for cite in citations
@@ -184,6 +201,7 @@ def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
         if len(question) > config.max_question_chars:
             raise ModelFailure("input_too_long")
 
+        question = redact_model_text(question, config)
         sources = {}
         prompt = DIRECT_PROMPT
         user_input = question
@@ -193,7 +211,7 @@ def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
                 chunks = retrieve(question, config.top_k, min_score=config.min_keyword_score, skip_headings=True)
             except (OSError, UnicodeError) as exc:
                 raise ModelFailure("retrieval_error") from exc
-            sources = {chunk["id"]: chunk["text"] for chunk in chunks}
+            sources = {chunk["id"]: redact_model_text(chunk["text"], config) for chunk in chunks}
             result.sources = list(sources)
             result.retrieved = {chunk["id"]: chunk["score"] for chunk in chunks}
             prompt = GROUNDED_PROMPT

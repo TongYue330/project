@@ -5,6 +5,7 @@ import sqlite3
 from secrets import token_hex
 
 from flask import Blueprint, current_app, jsonify, make_response, render_template, request, url_for
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from . import answer_tasks as tasks
 from .logger import logger
@@ -78,6 +79,11 @@ def task_error(error):
     if request.path.startswith("/api/"):
         return jsonify(message=str(error)), error.status
     return render_template("task_page.html", missing=str(error)), error.status
+
+
+@bp.errorhandler(RequestEntityTooLarge)
+def request_too_large(error):
+    return task_error(tasks.TaskError("请求体超过 64 KiB，请精简内容后再提交。", 413))
 
 
 @bp.errorhandler(sqlite3.Error)

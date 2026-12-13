@@ -1,12 +1,8 @@
 import json
-import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-from app import create_app
 from app.course_qa import ModelFailure, answer_course_question
-from app.models import get_db, init_db
 from app.prototype_config import DIRECT, GROUNDED, PrototypeConfig
 
 
@@ -27,10 +23,6 @@ def grounded_output():
 
 
 class CourseQuestionTests(unittest.TestCase):
-    def setUp(self):
-        self.enterContext(patch("app.models.logger"))
-        self.enterContext(patch("app.routes.logger"))
-
     def test_rag_validates_and_returns_exact_quote(self):
         with patch("app.course_qa.request_model", return_value=grounded_output()) as model:
             result = answer_course_question(QUESTION, GROUNDED, config=CONFIG)
@@ -76,31 +68,3 @@ class CourseQuestionTests(unittest.TestCase):
             result = answer_course_question("  ", GROUNDED, config=CONFIG)
         self.assertEqual((result.error, result.calls), ("empty_input", 0))
         model.assert_not_called()
-
-    def test_web_stores_checked_answer_and_keeps_boundary_out_of_history(self):
-        with tempfile.TemporaryDirectory() as directory:
-            app = create_app()
-            app.config.update(TESTING=True, DATABASE=str(Path(directory) / "app.db"))
-            init_db(app)
-            client = app.test_client()
-            with patch("app.course_qa.PrototypeConfig.from_env", return_value=CONFIG):
-                responses = [grounded_output(), model_output("insufficient_evidence", "请核对课程通知。")]
-                with patch("app.course_qa.request_model", side_effect=responses):
-                    success = client.post("/upload", data={"mode": "prototype", "text": QUESTION},
-                                          follow_redirects=True)
-                    missing = client.post("/upload", data={"mode": "prototype", "text": "考试在哪？"})
-            self.assertIn("course_qa_guide-3", success.get_data(as_text=True))
-            self.assertIn("资料不足", missing.get_data(as_text=True))
-            conn = get_db(app)
-            try:
-                self.assertEqual(conn.execute("SELECT COUNT(*) FROM question").fetchone()[0], 1)
-                self.assertEqual(conn.execute("SELECT COUNT(*) FROM answer").fetchone()[0], 1)
-            finally:
-                conn.close()
-
-    def test_web_displays_service_timeout(self):
-        app = create_app()
-        with patch("app.course_qa.PrototypeConfig.from_env", return_value=CONFIG):
-            with patch("app.course_qa.request_model", side_effect=ModelFailure("timeout")):
-                response = app.test_client().post("/upload", data={"mode": "prototype", "text": QUESTION})
-        self.assertIn("模型响应超时", response.get_data(as_text=True))

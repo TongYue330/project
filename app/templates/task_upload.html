@@ -5,6 +5,7 @@
     <label for="question">请输入题目文字</label>
     <textarea id="question" name="question" rows="5" maxlength="{{ max_question }}" required
               placeholder="例如：做 SQL 作业时，WHERE 和 HAVING 分别在哪里筛选？"></textarea>
+    <p class="hint">AI 解答会向配置的模型服务发送题目和相关资料。请勿填写真实个人资料或密钥。</p>
     <div class="task-actions">
         <button class="btn" type="submit" value="ai">生成 AI 解答</button>
         <button class="task-secondary" type="submit" value="manual">填写人工解答</button>
