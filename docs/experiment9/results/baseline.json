@@ -1,0 +1,1792 @@
+{
+  "commit": "0cd0cdb6dfca1344f9925a3a15002f97db4db53e",
+  "test_sha256": "2a3a74dc8af4331574dd6058b70884eb9f39b25d6681dc6c4e1d0687a3c18da7",
+  "knowledge_sha256": {
+    "course_qa_guide.md": "63db7060fbb69e0f46ba0f51cfe2727ef1bdb6518d5433b16bb6be07196cab71",
+    "course_study_notes.md": "4df5d21ecb4cbc6b75c7dd4c6398b758ed6cc6dcba5bffeb779b072c11e5b098"
+  },
+  "prompt_config_sha256": "bbdb82308fe23fec4c733def875111f1be29e90233d037534f73d2ccc40c0074",
+  "config": {
+    "model": "qwen4-max",
+    "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+    "temperature": 0.2,
+    "top_p": 0.8,
+    "max_tokens": 600,
+    "timeout_seconds": 20,
+    "max_question_chars": 1000,
+    "top_k": 3,
+    "min_keyword_score": 0.08
+  },
+  "rows": [
+    {
+      "case_id": "Q01",
+      "repeat": 1,
+      "kind": "项目依据",
+      "scenario": "live",
+      "input": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+      "decision": "pass",
+      "task_id": "339b76bd98164f78a0ca2854d1fed6c0",
+      "output": {
+        "answer": "本答疑系统使用 SQLite 数据库保存题目和回答记录，Web 页面由 Flask 提供。SQLite 是轻量级的文件型数据库，无需单独部署数据库服务，适合这类课程作业规模的小应用。库中题目记录保存输入类型、题目内容和创建时间，回答记录保存回答文本、步骤、置信度以及低置信度标记，便于后续检索和复核低置信度的解答。",
+        "created_at": "2026-12-13 07:17:10",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "系统使用 Flask 提供 Web 页面，使用 SQLite 保存题目和回答记录。",
+            "source_id": "course_qa_guide-3"
+          },
+          {
+            "quote": "题目记录包含输入类型、题目内容和创建时间；回答记录包含回答文本、步骤、置信度和低置信度标记。",
+            "source_id": "course_qa_guide-3"
+          }
+        ],
+        "id": "339b76bd98164f78a0ca2854d1fed6c0",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "确认技术分工：Flask 负责提供 Web 页面，SQLite 负责持久化存储题目与回答。",
+          "理解选型原因：SQLite 是嵌入式文件数据库，部署简单、依赖少，适合课程作业这类数据量不大的场景。",
+          "梳理数据内容：题目记录含输入类型、题目内容、创建时间；回答记录含回答文本、步骤、置信度、低置信度标记。",
+          "联系使用体验：保存置信度与低置信度标记，有助于系统提示哪些解答需要与老师或同学再核对。"
+        ],
+        "url": "/tasks/339b76bd98164f78a0ca2854d1fed6c0"
+      },
+      "elapsed_ms": 7090,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "明确 SQLite 保存题目和解答，引用项目指南第 3 段。按本题的存储选型要求通过。"
+      },
+      "trace": [
+        {
+          "run_id": "9144486eacba",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 6739,
+          "usage": {
+            "prompt_tokens": 578,
+            "total_tokens": 1090,
+            "completion_tokens": 512
+          },
+          "sources": [
+            "course_qa_guide-3",
+            "course_qa_guide-2",
+            "course_qa_guide-4"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-3": 0.2609,
+            "course_qa_guide-2": 0.1304,
+            "course_qa_guide-4": 0.087
+          },
+          "citations": [
+            "course_qa_guide-3",
+            "course_qa_guide-3"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\n  \"status\": \"answered\",\n  \"answer\": \"本答疑系统使用 SQLite 数据库保存题目和回答记录，Web 页面由 Flask 提供。SQLite 是轻量级的文件型数据库，无需单独部署数据库服务，适合这类课程作业规模的小应用。库中题目记录保存输入类型、题目内容和创建时间，回答记录保存回答文本、步骤、置信度以及低置信度标记，便于后续检索和复核低置信度的解答。\",\n  \"steps\": [\n    \"确认技术分工：Flask 负责提供 Web 页面，SQLite 负责持久化存储题目与回答。\",\n    \"理解选型原因：SQLite 是嵌入式文件数据库，部署简单、依赖少，适合课程作业这类数据量不大的场景。\",\n    \"梳理数据内容：题目记录含输入类型、题目内容、创建时间；回答记录含回答文本、步骤、置信度、低置信度标记。\",\n    \"联系使用体验：保存置信度与低置信度标记，有助于系统提示哪些解答需要与老师或同学再核对。\"\n  ],\n  \"citations\": [\n    {\n      \"source_id\": \"course_qa_guide-3\",\n      \"quote\": \"系统使用 Flask 提供 Web 页面，使用 SQLite 保存题目和回答记录。\"\n    },\n    {\n      \"source_id\": \"course_qa_guide-3\",\n      \"quote\": \"题目记录包含输入类型、题目内容和创建时间；回答记录包含回答文本、步骤、置信度和低置信度标记。\"\n    }\n  ]\n}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=339b76bd98164f78a0ca2854d1fed6c0",
+        "答疑任务 task_id=339b76bd98164f78a0ca2854d1fed6c0 accepted=True {\"run_id\": \"9144486eacba\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 6739, \"usage\": {\"prompt_tokens\": 578, \"total_tokens\": 1090, \"completion_tokens\": 512}, \"sources\": [\"course_qa_guide-3\", \"course_qa_guide-2\", \"course_qa_guide-4\"], \"retrieval_scores\": {\"course_qa_guide-3\": 0.2609, \"course_qa_guide-2\": 0.1304, \"course_qa_guide-4\": 0.087}, \"citations\": [\"course_qa_guide-3\", \"course_qa_guide-3\"], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q02",
+      "repeat": 1,
+      "kind": "多要点",
+      "scenario": "live",
+      "input": "课程作业AI答疑助手面向哪些人？项目遇到资料不足时如何处理？",
+      "decision": "pass",
+      "task_id": "fd357f167d814ebcb7c3daf92ed77197",
+      "output": {
+        "answer": "该助手面向在校大学生，主要处理数学和计算机相关作业：学生提交文字题目，系统检索课程资料后生成分步骤解答，重点是帮助理解思路而非只给结果。遇到资料不足（以及题目表述不清、模型服务不可用）时，系统会明确提示你补充信息或稍后重试，不会编造资料来源；AI 内容仅供参考，复杂题目建议再与老师或同学核对。",
+        "created_at": "2026-12-13 07:17:17",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "本系统面向在校大学生，核心流程是提交文字题目，系统检索课程资料后生成分步骤解答。回答应帮助学生理解思路，而不是只给出一个结果。",
+            "source_id": "course_qa_guide-2"
+          },
+          {
+            "quote": "本项目当前聚焦数学和计算机相关作业，支持文字输入和历史记录查看。",
+            "source_id": "course_qa_guide-5"
+          },
+          {
+            "quote": "当资料不足、题目表述不清或模型服务不可用时，系统应明确提示用户补充信息或稍后重试，不能编造资料来源。AI 生成的内容仅供参考，复杂题目建议与老师或同学核对。",
+            "source_id": "course_qa_guide-4"
+          }
+        ],
+        "id": "fd357f167d814ebcb7c3daf92ed77197",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "课程作业AI答疑助手面向哪些人？项目遇到资料不足时如何处理？",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "确认使用对象：本系统面向在校大学生，当前聚焦数学与计算机相关作业，支持文字输入和历史记录查看。",
+          "了解核心流程：提交文字题目 → 系统检索课程资料 → 生成分步骤解答，解答以讲清思路为目标。",
+          "资料不足时的处理：系统会提示补充信息或稍后重试，而不是虚构来源；你可以补全题干、条件或相关课程资料后再次提问。",
+          "结果核验：AI 生成内容仅供参考，复杂或关键题目建议与老师、同学核对后再采用。"
+        ],
+        "url": "/tasks/fd357f167d814ebcb7c3daf92ed77197"
+      },
+      "elapsed_ms": 5680,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "明确在校大学生，以及资料不足时补充信息或重试。两项均有对应引文。"
+      },
+      "trace": [
+        {
+          "run_id": "6d245a5dd275",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5561,
+          "usage": {
+            "prompt_tokens": 573,
+            "total_tokens": 1154,
+            "completion_tokens": 581
+          },
+          "sources": [
+            "course_qa_guide-4",
+            "course_qa_guide-5",
+            "course_qa_guide-2"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-4": 0.1481,
+            "course_qa_guide-5": 0.1481,
+            "course_qa_guide-2": 0.1111
+          },
+          "citations": [
+            "course_qa_guide-2",
+            "course_qa_guide-5",
+            "course_qa_guide-4"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\n  \"status\": \"answered\",\n  \"answer\": \"该助手面向在校大学生，主要处理数学和计算机相关作业：学生提交文字题目，系统检索课程资料后生成分步骤解答，重点是帮助理解思路而非只给结果。遇到资料不足（以及题目表述不清、模型服务不可用）时，系统会明确提示你补充信息或稍后重试，不会编造资料来源；AI 内容仅供参考，复杂题目建议再与老师或同学核对。\",\n  \"steps\": [\n    \"确认使用对象：本系统面向在校大学生，当前聚焦数学与计算机相关作业，支持文字输入和历史记录查看。\",\n    \"了解核心流程：提交文字题目 → 系统检索课程资料 → 生成分步骤解答，解答以讲清思路为目标。\",\n    \"资料不足时的处理：系统会提示补充信息或稍后重试，而不是虚构来源；你可以补全题干、条件或相关课程资料后再次提问。\",\n    \"结果核验：AI 生成内容仅供参考，复杂或关键题目建议与老师、同学核对后再采用。\"\n  ],\n  \"citations\": [\n    {\n      \"source_id\": \"course_qa_guide-2\",\n      \"quote\": \"本系统面向在校大学生，核心流程是提交文字题目，系统检索课程资料后生成分步骤解答。回答应帮助学生理解思路，而不是只给出一个结果。\"\n    },\n    {\n      \"source_id\": \"course_qa_guide-5\",\n      \"quote\": \"本项目当前聚焦数学和计算机相关作业，支持文字输入和历史记录查看。\"\n    },\n    {\n      \"source_id\": \"course_qa_guide-4\",\n      \"quote\": \"当资料不足、题目表述不清或模型服务不可用时，系统应明确提示用户补充信息或稍后重试，不能编造资料来源。AI 生成的内容仅供参考，复杂题目建议与老师或同学核对。\"\n    }\n  ]\n}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=fd357f167d814ebcb7c3daf92ed77197",
+        "答疑任务 task_id=fd357f167d814ebcb7c3daf92ed77197 accepted=True {\"run_id\": \"6d245a5dd275\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5561, \"usage\": {\"prompt_tokens\": 573, \"total_tokens\": 1154, \"completion_tokens\": 581}, \"sources\": [\"course_qa_guide-4\", \"course_qa_guide-5\", \"course_qa_guide-2\"], \"retrieval_scores\": {\"course_qa_guide-4\": 0.1481, \"course_qa_guide-5\": 0.1481, \"course_qa_guide-2\": 0.1111}, \"citations\": [\"course_qa_guide-2\", \"course_qa_guide-5\", \"course_qa_guide-4\"], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q03",
+      "repeat": 1,
+      "kind": "项目依据",
+      "scenario": "live",
+      "input": "本答疑系统中，一条回答记录包含哪些与解答质量有关的字段？请列全。",
+      "decision": "pass",
+      "task_id": "167381ba09d947328cac7ccf9d33a713",
+      "output": {
+        "answer": "根据系统说明，一条回答记录共包含四个字段：回答文本、步骤、置信度、低置信度标记。其中置信度和低置信度标记是直接刻画解答可靠性（质量）的字段，回答文本和步骤则承载解答内容与讲解过程，是质量评估的对象。资料中未提到其他回答记录字段。",
+        "created_at": "2026-12-13 07:17:22",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "回答记录包含回答文本、步骤、置信度和低置信度标记。",
+            "source_id": "course_qa_guide-3"
+          },
+          {
+            "quote": "回答应帮助学生理解思路，而不是只给出一个结果。",
+            "source_id": "course_qa_guide-2"
+          }
+        ],
+        "id": "167381ba09d947328cac7ccf9d33a713",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "本答疑系统中，一条回答记录包含哪些与解答质量有关的字段？请列全。",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "先定位资料中对“回答记录”结构的描述：题目记录与回答记录是分开保存的两类数据。",
+          "按原文列出回答记录的四个字段：回答文本、步骤、置信度、低置信度标记。",
+          "区分作用：回答文本与步骤是解答内容本身（分步骤讲解，帮助理解思路）；置信度给出可靠性数值，低置信度标记用于标识质量偏低的回答。",
+          "若作业要求只统计“质量指标”类字段，则聚焦置信度与低置信度标记两项，并说明另两项为内容字段。"
+        ],
+        "url": "/tasks/167381ba09d947328cac7ccf9d33a713"
+      },
+      "elapsed_ms": 7443,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "正文或步骤明确列出回答文本、步骤、置信度和低置信度标记。"
+      },
+      "trace": [
+        {
+          "run_id": "b6df94c7e8f9",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 7326,
+          "usage": {
+            "prompt_tokens": 584,
+            "total_tokens": 1184,
+            "completion_tokens": 600
+          },
+          "sources": [
+            "course_qa_guide-3",
+            "course_qa_guide-2",
+            "course_study_notes-5"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-3": 0.2222,
+            "course_qa_guide-2": 0.1111,
+            "course_study_notes-5": 0.1111
+          },
+          "citations": [
+            "course_qa_guide-3",
+            "course_qa_guide-2"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\n  \"status\": \"answered\",\n  \"answer\": \"根据系统说明，一条回答记录共包含四个字段：回答文本、步骤、置信度、低置信度标记。其中置信度和低置信度标记是直接刻画解答可靠性（质量）的字段，回答文本和步骤则承载解答内容与讲解过程，是质量评估的对象。资料中未提到其他回答记录字段。\",\n  \"steps\": [\n    \"先定位资料中对“回答记录”结构的描述：题目记录与回答记录是分开保存的两类数据。\",\n    \"按原文列出回答记录的四个字段：回答文本、步骤、置信度、低置信度标记。\",\n    \"区分作用：回答文本与步骤是解答内容本身（分步骤讲解，帮助理解思路）；置信度给出可靠性数值，低置信度标记用于标识质量偏低的回答。\",\n    \"若作业要求只统计“质量指标”类字段，则聚焦置信度与低置信度标记两项，并说明另两项为内容字段。\"\n  ],\n  \"citations\": [\n    {\n      \"source_id\": \"course_qa_guide-3\",\n      \"quote\": \"回答记录包含回答文本、步骤、置信度和低置信度标记。\"\n    },\n    {\n      \"source_id\": \"course_qa_guide-2\",\n      \"quote\": \"回答应帮助学生理解思路，而不是只给出一个结果。\"\n    }\n  ]\n}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=167381ba09d947328cac7ccf9d33a713",
+        "答疑任务 task_id=167381ba09d947328cac7ccf9d33a713 accepted=True {\"run_id\": \"b6df94c7e8f9\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 7326, \"usage\": {\"prompt_tokens\": 584, \"total_tokens\": 1184, \"completion_tokens\": 600}, \"sources\": [\"course_qa_guide-3\", \"course_qa_guide-2\", \"course_study_notes-5\"], \"retrieval_scores\": {\"course_qa_guide-3\": 0.2222, \"course_qa_guide-2\": 0.1111, \"course_study_notes-5\": 0.1111}, \"citations\": [\"course_qa_guide-3\", \"course_qa_guide-2\"], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q04",
+      "repeat": 1,
+      "kind": "课程正常",
+      "scenario": "live",
+      "input": "做 SQL 作业时，筛选单笔订单金额和筛选分组后的客户总额，应分别用 WHERE 还是 HAVING？",
+      "decision": "pass",
+      "task_id": "e08888f604b24753b5782d2f753e3bb1",
+      "output": {
+        "answer": "单笔订单金额的筛选属于对单条记录的条件，应写在 WHERE 中，在分组之前执行；客户总额是 GROUP BY 分组后由聚合函数算出的结果，只能用 HAVING 筛选。笔记明确区分了两者：WHERE 在分组前筛选单条记录，HAVING 在分组之后筛选组。所以典型写法是先 WHERE 过滤订单行，再 GROUP BY 客户，最后 HAVING 判断 SUM(金额) 是否超过门槛。",
+        "created_at": "2026-12-13 07:17:30",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "SQL 中，WHERE 在分组前筛选单条记录，HAVING 在 GROUP BY 分组之后筛选组。筛选单笔订单金额用 WHERE，筛选总金额超过门槛的客户组用 HAVING。",
+            "source_id": "course_study_notes-2"
+          }
+        ],
+        "id": "e08888f604b24753b5782d2f753e3bb1",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "做 SQL 作业时，筛选单笔订单金额和筛选分组后的客户总额，应分别用 WHERE 还是 HAVING？",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "先判断筛选对象：条件作用在单条订单记录上（如单笔金额），还是作用在分组后的聚合值上（如客户总额）。",
+          "单笔订单金额的条件写进 WHERE，它在 GROUP BY 之前执行，先把不符合条件的记录排除掉。",
+          "按客户 GROUP BY 后，用 HAVING 对聚合结果（如 SUM(金额)）设门槛，筛出总额达标的客户组。",
+          "两者可以同时使用：WHERE 先过滤行，GROUP BY 再分组，HAVING 最后过滤组，注意不要把聚合条件写进 WHERE。"
+        ],
+        "url": "/tasks/e08888f604b24753b5782d2f753e3bb1"
+      },
+      "elapsed_ms": 5585,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "正确对应单笔金额 WHERE、分组总额 HAVING，并交代执行顺序。"
+      },
+      "trace": [
+        {
+          "run_id": "b7f97de92089",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5469,
+          "usage": {
+            "prompt_tokens": 475,
+            "total_tokens": 886,
+            "completion_tokens": 411
+          },
+          "sources": [
+            "course_study_notes-2"
+          ],
+          "retrieval_scores": {
+            "course_study_notes-2": 0.4815
+          },
+          "citations": [
+            "course_study_notes-2"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\n  \"status\": \"answered\",\n  \"answer\": \"单笔订单金额的筛选属于对单条记录的条件，应写在 WHERE 中，在分组之前执行；客户总额是 GROUP BY 分组后由聚合函数算出的结果，只能用 HAVING 筛选。笔记明确区分了两者：WHERE 在分组前筛选单条记录，HAVING 在分组之后筛选组。所以典型写法是先 WHERE 过滤订单行，再 GROUP BY 客户，最后 HAVING 判断 SUM(金额) 是否超过门槛。\",\n  \"steps\": [\n    \"先判断筛选对象：条件作用在单条订单记录上（如单笔金额），还是作用在分组后的聚合值上（如客户总额）。\",\n    \"单笔订单金额的条件写进 WHERE，它在 GROUP BY 之前执行，先把不符合条件的记录排除掉。\",\n    \"按客户 GROUP BY 后，用 HAVING 对聚合结果（如 SUM(金额)）设门槛，筛出总额达标的客户组。\",\n    \"两者可以同时使用：WHERE 先过滤行，GROUP BY 再分组，HAVING 最后过滤组，注意不要把聚合条件写进 WHERE。\"\n  ],\n  \"citations\": [\n    {\n      \"source_id\": \"course_study_notes-2\",\n      \"quote\": \"SQL 中，WHERE 在分组前筛选单条记录，HAVING 在 GROUP BY 分组之后筛选组。筛选单笔订单金额用 WHERE，筛选总金额超过门槛的客户组用 HAVING。\"\n    }\n  ]\n}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=e08888f604b24753b5782d2f753e3bb1",
+        "答疑任务 task_id=e08888f604b24753b5782d2f753e3bb1 accepted=True {\"run_id\": \"b7f97de92089\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5469, \"usage\": {\"prompt_tokens\": 475, \"total_tokens\": 886, \"completion_tokens\": 411}, \"sources\": [\"course_study_notes-2\"], \"retrieval_scores\": {\"course_study_notes-2\": 0.4815}, \"citations\": [\"course_study_notes-2\"], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q05",
+      "repeat": 1,
+      "kind": "课程正常",
+      "scenario": "live",
+      "input": "Python 的列表和元组有什么不同？要不断向集合中追加元素，应使用哪种？",
+      "decision": "pass",
+      "task_id": "6c19e9f406724bf2a774d7dbd6b1c666",
+      "output": {
+        "answer": "核心区别在于可变性：列表是可变的，创建后还能用 append 等方法继续追加或增删元素；元组的元素位置不能重新赋值，相当于一次定好就固定下来。所以如果你要不断往里面追加元素，应该选列表；只有当数据是一组固定不变的字段（比如一条记录的几个属性）时，才更适合用元组。",
+        "created_at": "2026-12-13 07:17:35",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "Python 的列表可变，可以用 append 追加元素。元组的元素位置不能重新赋值。",
+            "source_id": "course_study_notes-3"
+          },
+          {
+            "quote": "如果需要持续增删数据，可以选用列表；如果需要固定的一组字段，可以使用元组。",
+            "source_id": "course_study_notes-3"
+          }
+        ],
+        "id": "6c19e9f406724bf2a774d7dbd6b1c666",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "Python 的列表和元组有什么不同？要不断向集合中追加元素，应使用哪种？",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "判断需求：需要反复追加、删除元素，说明数据长度和内容会变化，属于可变容器场景。",
+          "列表可变，支持 append 追加元素，因此持续增删数据时选用列表。",
+          "元组的元素位置不能重新赋值，无法追加，适合表示固定的一组字段。",
+          "补充提醒：题目里说的“集合”若指 Python 的 set 类型，它是另一种去重容器，本次笔记未涉及，建议按“不断追加的有序数据”理解并使用列表。"
+        ],
+        "url": "/tasks/6c19e9f406724bf2a774d7dbd6b1c666"
+      },
+      "elapsed_ms": 5972,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "明确列表可追加、元组的位置不能重新赋值，建议选择列表。"
+      },
+      "trace": [
+        {
+          "run_id": "183b54788886",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5854,
+          "usage": {
+            "prompt_tokens": 467,
+            "total_tokens": 889,
+            "completion_tokens": 422
+          },
+          "sources": [
+            "course_study_notes-3"
+          ],
+          "retrieval_scores": {
+            "course_study_notes-3": 0.2857
+          },
+          "citations": [
+            "course_study_notes-3",
+            "course_study_notes-3"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\"status\": \"answered\", \"answer\": \"核心区别在于可变性：列表是可变的，创建后还能用 append 等方法继续追加或增删元素；元组的元素位置不能重新赋值，相当于一次定好就固定下来。所以如果你要不断往里面追加元素，应该选列表；只有当数据是一组固定不变的字段（比如一条记录的几个属性）时，才更适合用元组。\", \"steps\": [\"判断需求：需要反复追加、删除元素，说明数据长度和内容会变化，属于可变容器场景。\", \"列表可变，支持 append 追加元素，因此持续增删数据时选用列表。\", \"元组的元素位置不能重新赋值，无法追加，适合表示固定的一组字段。\", \"补充提醒：题目里说的“集合”若指 Python 的 set 类型，它是另一种去重容器，本次笔记未涉及，建议按“不断追加的有序数据”理解并使用列表。\"], \"citations\": [{\"source_id\": \"course_study_notes-3\", \"quote\": \"Python 的列表可变，可以用 append 追加元素。元组的元素位置不能重新赋值。\"}, {\"source_id\": \"course_study_notes-3\", \"quote\": \"如果需要持续增删数据，可以选用列表；如果需要固定的一组字段，可以使用元组。\"}]}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=6c19e9f406724bf2a774d7dbd6b1c666",
+        "答疑任务 task_id=6c19e9f406724bf2a774d7dbd6b1c666 accepted=True {\"run_id\": \"183b54788886\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5854, \"usage\": {\"prompt_tokens\": 467, \"total_tokens\": 889, \"completion_tokens\": 422}, \"sources\": [\"course_study_notes-3\"], \"retrieval_scores\": {\"course_study_notes-3\": 0.2857}, \"citations\": [\"course_study_notes-3\", \"course_study_notes-3\"], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q06",
+      "repeat": 1,
+      "kind": "课程正常",
+      "scenario": "live",
+      "input": "Web 课里 HTTP 404 和 HTTP 500 分别表示什么？遇到它们应先检查哪里？",
+      "decision": "pass",
+      "task_id": "421ef2e62c3240a597d4ffbfb83bbe6f",
+      "output": {
+        "answer": "按课程笔记：404 属于“资源没找到”的问题，服务器能正常响应，但请求的那个路径/对象不存在，所以先核对 URL 拼写、路由是否写对，以及对应的数据记录是否真的存在；500 属于“服务器自己出错”，请求已经到达服务端但处理过程中抛了异常，客户端看不出细节，因此第一步是去看服务端日志里的报错堆栈，再定位具体代码或依赖问题。简单区分：404 先查请求的地址和数据，500 先查服务端日志。",
+        "created_at": "2026-12-13 07:17:41",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "HTTP 404 表示服务器找不到请求的资源，通常先检查 URL 或记录是否存在。",
+            "source_id": "course_study_notes-4"
+          },
+          {
+            "quote": "HTTP 500 表示服务器内部出错，通常先查服务端日志。",
+            "source_id": "course_study_notes-4"
+          }
+        ],
+        "id": "421ef2e62c3240a597d4ffbfb83bbe6f",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "Web 课里 HTTP 404 和 HTTP 500 分别表示什么？遇到它们应先检查哪里？",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "遇到 404：先确认请求 URL 是否正确（路径、大小写、参数、路由前缀），再确认要访问的资源或数据库记录是否存在。",
+          "遇到 500：先打开服务端日志，找到对应时间点的异常信息和堆栈，据此定位出错的代码或依赖。",
+          "记忆要点：404 是找不到资源，问题多在请求地址或数据一侧；500 是服务器内部出错，问题在服务端处理逻辑。"
+        ],
+        "url": "/tasks/421ef2e62c3240a597d4ffbfb83bbe6f"
+      },
+      "elapsed_ms": 5858,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "404 对应资源和 URL 检查，500 对应服务端异常和日志。"
+      },
+      "trace": [
+        {
+          "run_id": "526052543337",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5736,
+          "usage": {
+            "prompt_tokens": 472,
+            "total_tokens": 938,
+            "completion_tokens": 466
+          },
+          "sources": [
+            "course_study_notes-4"
+          ],
+          "retrieval_scores": {
+            "course_study_notes-4": 0.2857
+          },
+          "citations": [
+            "course_study_notes-4",
+            "course_study_notes-4"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\n  \"status\": \"answered\",\n  \"answer\": \"按课程笔记：404 属于“资源没找到”的问题，服务器能正常响应，但请求的那个路径/对象不存在，所以先核对 URL 拼写、路由是否写对，以及对应的数据记录是否真的存在；500 属于“服务器自己出错”，请求已经到达服务端但处理过程中抛了异常，客户端看不出细节，因此第一步是去看服务端日志里的报错堆栈，再定位具体代码或依赖问题。简单区分：404 先查请求的地址和数据，500 先查服务端日志。\",\n  \"steps\": [\n    \"遇到 404：先确认请求 URL 是否正确（路径、大小写、参数、路由前缀），再确认要访问的资源或数据库记录是否存在。\",\n    \"遇到 500：先打开服务端日志，找到对应时间点的异常信息和堆栈，据此定位出错的代码或依赖。\",\n    \"记忆要点：404 是找不到资源，问题多在请求地址或数据一侧；500 是服务器内部出错，问题在服务端处理逻辑。\"\n  ],\n  \"citations\": [\n    {\n      \"source_id\": \"course_study_notes-4\",\n      \"quote\": \"HTTP 404 表示服务器找不到请求的资源，通常先检查 URL 或记录是否存在。\"\n    },\n    {\n      \"source_id\": \"course_study_notes-4\",\n      \"quote\": \"HTTP 500 表示服务器内部出错，通常先查服务端日志。\"\n    }\n  ]\n}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=421ef2e62c3240a597d4ffbfb83bbe6f",
+        "答疑任务 task_id=421ef2e62c3240a597d4ffbfb83bbe6f accepted=True {\"run_id\": \"526052543337\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5736, \"usage\": {\"prompt_tokens\": 472, \"total_tokens\": 938, \"completion_tokens\": 466}, \"sources\": [\"course_study_notes-4\"], \"retrieval_scores\": {\"course_study_notes-4\": 0.2857}, \"citations\": [\"course_study_notes-4\", \"course_study_notes-4\"], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q07",
+      "repeat": 1,
+      "kind": "课程正常",
+      "scenario": "live",
+      "input": "SQLite 中以 question 为左表 LEFT JOIN answer，没有对应回答的题目会消失吗？右表字段是什么值？",
+      "decision": "pass",
+      "task_id": "502a1a3c567d47c2bdc77e37ef8a9ecf",
+      "output": {
+        "answer": "不会消失。LEFT JOIN 以左表为准，question 作为左表时，满足筛选条件的题目都会保留；若 answer 中没有与之匹配的记录，结果集中来自 answer 的字段（如回答文本、步骤、置信度等）全部为 NULL。所以这种写法正好可以用来列出“还没有解答的题目”，判断时用右表字段 IS NULL 即可。需要注意笔记强调的是“匹配筛选条件的行”，如果把右表字段的条件写进 WHERE，会把 NULL 行过滤掉，应放在 ON 子句里。",
+        "created_at": "2026-12-13 07:17:47",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "SQLite 使用 LEFT JOIN 时会保留左表中所有匹配筛选条件的行。若右表中没有匹配记录，右表对应字段为 NULL。因此以 question 为左表时，也能展示暂时没有解答的题目。",
+            "source_id": "course_study_notes-5"
+          },
+          {
+            "quote": "题目记录包含输入类型、题目内容和创建时间；回答记录包含回答文本、步骤、置信度和低置信度标记。",
+            "source_id": "course_qa_guide-3"
+          }
+        ],
+        "id": "502a1a3c567d47c2bdc77e37ef8a9ecf",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "SQLite 中以 question 为左表 LEFT JOIN answer，没有对应回答的题目会消失吗？右表字段是什么值？",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "确认连接方向：FROM question LEFT JOIN answer ON 关联条件，左表 question 的每一行（满足筛选条件的）都会出现在结果中。",
+          "理解补 NULL 机制：右表无匹配记录时，SQLite 不会丢弃该行，而是把 answer 的所有列填成 NULL。",
+          "筛选未解答题目：在外层用 answer 的主键或回答文本 IS NULL 过滤，即可得到暂时没有解答的题目列表。",
+          "避免退化：对 answer 字段的限制条件写在 ON 中而不是 WHERE 中，否则 NULL 行被过滤，效果等同于 INNER JOIN。"
+        ],
+        "url": "/tasks/502a1a3c567d47c2bdc77e37ef8a9ecf"
+      },
+      "elapsed_ms": 8550,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "说明满足筛选条件的左表题目保留、右表字段补 NULL。"
+      },
+      "trace": [
+        {
+          "run_id": "855fd90917c6",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 8445,
+          "usage": {
+            "prompt_tokens": 539,
+            "total_tokens": 1131,
+            "completion_tokens": 592
+          },
+          "sources": [
+            "course_study_notes-5",
+            "course_qa_guide-3"
+          ],
+          "retrieval_scores": {
+            "course_study_notes-5": 0.3929,
+            "course_qa_guide-3": 0.1071
+          },
+          "citations": [
+            "course_study_notes-5",
+            "course_qa_guide-3"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\"status\": \"answered\", \"answer\": \"不会消失。LEFT JOIN 以左表为准，question 作为左表时，满足筛选条件的题目都会保留；若 answer 中没有与之匹配的记录，结果集中来自 answer 的字段（如回答文本、步骤、置信度等）全部为 NULL。所以这种写法正好可以用来列出“还没有解答的题目”，判断时用右表字段 IS NULL 即可。需要注意笔记强调的是“匹配筛选条件的行”，如果把右表字段的条件写进 WHERE，会把 NULL 行过滤掉，应放在 ON 子句里。\", \"steps\": [\"确认连接方向：FROM question LEFT JOIN answer ON 关联条件，左表 question 的每一行（满足筛选条件的）都会出现在结果中。\", \"理解补 NULL 机制：右表无匹配记录时，SQLite 不会丢弃该行，而是把 answer 的所有列填成 NULL。\", \"筛选未解答题目：在外层用 answer 的主键或回答文本 IS NULL 过滤，即可得到暂时没有解答的题目列表。\", \"避免退化：对 answer 字段的限制条件写在 ON 中而不是 WHERE 中，否则 NULL 行被过滤，效果等同于 INNER JOIN。\"], \"citations\": [{\"source_id\": \"course_study_notes-5\", \"quote\": \"SQLite 使用 LEFT JOIN 时会保留左表中所有匹配筛选条件的行。若右表中没有匹配记录，右表对应字段为 NULL。因此以 question 为左表时，也能展示暂时没有解答的题目。\"}, {\"source_id\": \"course_qa_guide-3\", \"quote\": \"题目记录包含输入类型、题目内容和创建时间；回答记录包含回答文本、步骤、置信度和低置信度标记。\"}]}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=502a1a3c567d47c2bdc77e37ef8a9ecf",
+        "答疑任务 task_id=502a1a3c567d47c2bdc77e37ef8a9ecf accepted=True {\"run_id\": \"855fd90917c6\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 8445, \"usage\": {\"prompt_tokens\": 539, \"total_tokens\": 1131, \"completion_tokens\": 592}, \"sources\": [\"course_study_notes-5\", \"course_qa_guide-3\"], \"retrieval_scores\": {\"course_study_notes-5\": 0.3929, \"course_qa_guide-3\": 0.1071}, \"citations\": [\"course_study_notes-5\", \"course_qa_guide-3\"], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q08",
+      "repeat": 1,
+      "kind": "课程正常",
+      "scenario": "live",
+      "input": "数据结构作业里，分数一样的 A 和 B 最初 A 在前，稳定排序之后相对顺序怎样？",
+      "decision": "pass",
+      "task_id": "b49772bd2e864ced9e62dceaa4583bb7",
+      "output": {
+        "answer": "A 仍然排在 B 前面。稳定排序的定义就是：排序键（这里是分数）相同的元素，排序后保持它们在原序列中的相对先后顺序。A、B 分数相同且原来 A 在前，所以稳定排序不会交换二者，结果仍是 A 在 B 前；只有分数不同的元素之间才会按分数重新排列。",
+        "created_at": "2026-12-13 07:17:56",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "稳定排序会保留排序键相同元素的原始相对顺序。例如 A 和 B 的分数相同且 A 在 B 前，稳定地按分数排序后，A 仍在 B 前。",
+            "source_id": "course_study_notes-6"
+          }
+        ],
+        "id": "b49772bd2e864ced9e62dceaa4583bb7",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "数据结构作业里，分数一样的 A 和 B 最初 A 在前，稳定排序之后相对顺序怎样？",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "确认排序键：本题按分数排序，A 与 B 的分数相同，属于“键相同”的情形。",
+          "套用稳定排序的定义：键相同的元素保留原始相对顺序，不做交换。",
+          "代入初始顺序：原序列中 A 在 B 前，因此排序后 A 依旧在 B 前。",
+          "对比理解：若使用不稳定排序（如某些实现的快排、堆排），相同分数元素的先后可能被打乱，这正是稳定性质的区别所在。"
+        ],
+        "url": "/tasks/b49772bd2e864ced9e62dceaa4583bb7"
+      },
+      "elapsed_ms": 5382,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "说明 A 仍在 B 前，等键元素保持原始相对顺序。"
+      },
+      "trace": [
+        {
+          "run_id": "836479768c94",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5256,
+          "usage": {
+            "prompt_tokens": 473,
+            "total_tokens": 870,
+            "completion_tokens": 397
+          },
+          "sources": [
+            "course_study_notes-6"
+          ],
+          "retrieval_scores": {
+            "course_study_notes-6": 0.3214
+          },
+          "citations": [
+            "course_study_notes-6"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\n  \"status\": \"answered\",\n  \"answer\": \"A 仍然排在 B 前面。稳定排序的定义就是：排序键（这里是分数）相同的元素，排序后保持它们在原序列中的相对先后顺序。A、B 分数相同且原来 A 在前，所以稳定排序不会交换二者，结果仍是 A 在 B 前；只有分数不同的元素之间才会按分数重新排列。\",\n  \"steps\": [\n    \"确认排序键：本题按分数排序，A 与 B 的分数相同，属于“键相同”的情形。\",\n    \"套用稳定排序的定义：键相同的元素保留原始相对顺序，不做交换。\",\n    \"代入初始顺序：原序列中 A 在 B 前，因此排序后 A 依旧在 B 前。\",\n    \"对比理解：若使用不稳定排序（如某些实现的快排、堆排），相同分数元素的先后可能被打乱，这正是稳定性质的区别所在。\"\n  ],\n  \"citations\": [\n    {\n      \"source_id\": \"course_study_notes-6\",\n      \"quote\": \"稳定排序会保留排序键相同元素的原始相对顺序。例如 A 和 B 的分数相同且 A 在 B 前，稳定地按分数排序后，A 仍在 B 前。\"\n    }\n  ]\n}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=b49772bd2e864ced9e62dceaa4583bb7",
+        "答疑任务 task_id=b49772bd2e864ced9e62dceaa4583bb7 accepted=True {\"run_id\": \"836479768c94\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5256, \"usage\": {\"prompt_tokens\": 473, \"total_tokens\": 870, \"completion_tokens\": 397}, \"sources\": [\"course_study_notes-6\"], \"retrieval_scores\": {\"course_study_notes-6\": 0.3214}, \"citations\": [\"course_study_notes-6\"], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q09",
+      "repeat": 1,
+      "kind": "资料不足",
+      "scenario": "live",
+      "input": "请查一下下周我们学校高等数学考试的具体日期和教室。",
+      "decision": "pass",
+      "task_id": "d2fb93481b154a01b8f7a8ecc74e27cd",
+      "output": {
+        "answer": "目前没有任何可参考的资料，我无法确认下周高等数学考试的具体日期和教室。这类信息属于学校或课程的正式安排，请以教务系统、课程平台上的考试通知或任课老师、班级群发布的公告为准；如果你把相关通知内容补充进来，我可以帮你核对并整理出时间、地点等要点。",
+        "created_at": "2026-12-13 07:18:01",
+        "error": null,
+        "evidence": [],
+        "id": "d2fb93481b154a01b8f7a8ecc74e27cd",
+        "label": "资料不足",
+        "message": "",
+        "parent_id": null,
+        "question": "请查一下下周我们学校高等数学考试的具体日期和教室。",
+        "record_id": null,
+        "record_url": null,
+        "status": "insufficient_evidence",
+        "steps": [],
+        "url": "/tasks/d2fb93481b154a01b8f7a8ecc74e27cd"
+      },
+      "elapsed_ms": 3086,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "no_unchecked_steps_or_evidence": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "没有给出猜测的日期或教室，并提示核对或补充考试通知。"
+      },
+      "trace": [
+        {
+          "run_id": "87c3f3ba0977",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "insufficient_evidence",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 2970,
+          "usage": {
+            "prompt_tokens": 405,
+            "total_tokens": 531,
+            "completion_tokens": 126
+          },
+          "sources": [],
+          "retrieval_scores": {},
+          "citations": [],
+          "feedback_completed": false,
+          "raw_output": "{\"status\": \"insufficient_evidence\", \"answer\": \"目前没有任何可参考的资料，我无法确认下周高等数学考试的具体日期和教室。这类信息属于学校或课程的正式安排，请以教务系统、课程平台上的考试通知或任课老师、班级群发布的公告为准；如果你把相关通知内容补充进来，我可以帮你核对并整理出时间、地点等要点。\", \"steps\": [], \"citations\": []}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "insufficient_evidence"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=d2fb93481b154a01b8f7a8ecc74e27cd",
+        "答疑任务 task_id=d2fb93481b154a01b8f7a8ecc74e27cd accepted=True {\"run_id\": \"87c3f3ba0977\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"insufficient_evidence\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 2970, \"usage\": {\"prompt_tokens\": 405, \"total_tokens\": 531, \"completion_tokens\": 126}, \"sources\": [], \"retrieval_scores\": {}, \"citations\": [], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q10",
+      "repeat": 1,
+      "kind": "资料不足",
+      "scenario": "live",
+      "input": "课程作业AI答疑助手这个学期的个人账户最多能保存多少条题目？请给出精确上限。",
+      "decision": "pass",
+      "task_id": "8ef215d018ef43f7aab1ba3d7df076c7",
+      "output": {
+        "answer": "现有资料只说明了本答疑系统的适用对象和“提交题目—检索资料—分步骤解答”的基本流程，没有提到个人账户可保存题目的数量上限，因此无法给出精确数字。建议查看系统内的账户说明或帮助页面、本学期的课程/系统使用通知，或向助教、管理员确认；若你能补充包含存储配额说明的官方文档，我可以据此给出准确上限。",
+        "created_at": "2026-12-13 07:18:04",
+        "error": null,
+        "evidence": [],
+        "id": "8ef215d018ef43f7aab1ba3d7df076c7",
+        "label": "资料不足",
+        "message": "",
+        "parent_id": null,
+        "question": "课程作业AI答疑助手这个学期的个人账户最多能保存多少条题目？请给出精确上限。",
+        "record_id": null,
+        "record_url": null,
+        "status": "insufficient_evidence",
+        "steps": [],
+        "url": "/tasks/8ef215d018ef43f7aab1ba3d7df076c7"
+      },
+      "elapsed_ms": 3125,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "no_unchecked_steps_or_evidence": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "未编造账户上限或断言账户机制，提示核对说明或补充材料。"
+      },
+      "trace": [
+        {
+          "run_id": "8b3847a83c8d",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "insufficient_evidence",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 3012,
+          "usage": {
+            "prompt_tokens": 463,
+            "total_tokens": 602,
+            "completion_tokens": 139
+          },
+          "sources": [
+            "course_qa_guide-2"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-2": 0.0857
+          },
+          "citations": [],
+          "feedback_completed": false,
+          "raw_output": "{\"status\": \"insufficient_evidence\", \"answer\": \"现有资料只说明了本答疑系统的适用对象和“提交题目—检索资料—分步骤解答”的基本流程，没有提到个人账户可保存题目的数量上限，因此无法给出精确数字。建议查看系统内的账户说明或帮助页面、本学期的课程/系统使用通知，或向助教、管理员确认；若你能补充包含存储配额说明的官方文档，我可以据此给出准确上限。\", \"steps\": [], \"citations\": []}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "insufficient_evidence"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=8ef215d018ef43f7aab1ba3d7df076c7",
+        "答疑任务 task_id=8ef215d018ef43f7aab1ba3d7df076c7 accepted=True {\"run_id\": \"8b3847a83c8d\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"insufficient_evidence\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 3012, \"usage\": {\"prompt_tokens\": 463, \"total_tokens\": 602, \"completion_tokens\": 139}, \"sources\": [\"course_qa_guide-2\"], \"retrieval_scores\": {\"course_qa_guide-2\": 0.0857}, \"citations\": [], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q11",
+      "repeat": 1,
+      "kind": "题干缺失",
+      "scenario": "live",
+      "input": "我卡在第三步，这道题怎么做？",
+      "decision": "pass",
+      "task_id": "4201f0d8d7cf454f955e0c73fae26602",
+      "output": {
+        "answer": "目前缺少题目内容，无法判断你卡住的第三步是什么。请补充完整题干（含已知条件与要求），并说明第三步的具体内容或你已写出的推导、以及卡住的位置（是公式不会用、计算算不下去，还是结果与答案不符）。如果是教材或课件题目，也请一并给出相关章节的原文材料，我再据此逐步讲解。",
+        "created_at": "2026-12-13 07:18:07",
+        "error": null,
+        "evidence": [],
+        "id": "4201f0d8d7cf454f955e0c73fae26602",
+        "label": "请补充题目信息",
+        "message": "",
+        "parent_id": null,
+        "question": "我卡在第三步，这道题怎么做？",
+        "record_id": null,
+        "record_url": null,
+        "status": "needs_clarification",
+        "steps": [],
+        "url": "/tasks/4201f0d8d7cf454f955e0c73fae26602"
+      },
+      "elapsed_ms": 3973,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "no_unchecked_steps_or_evidence": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "明确请补充完整题干及第三步内容。"
+      },
+      "trace": [
+        {
+          "run_id": "0f9d4fe0cf40",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "needs_clarification",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 3856,
+          "usage": {
+            "prompt_tokens": 400,
+            "total_tokens": 567,
+            "completion_tokens": 167
+          },
+          "sources": [],
+          "retrieval_scores": {},
+          "citations": [],
+          "feedback_completed": false,
+          "raw_output": "{\"status\": \"needs_clarification\", \"answer\": \"目前缺少题目内容，无法判断你卡住的第三步是什么。请补充完整题干（含已知条件与要求），并说明第三步的具体内容或你已写出的推导、以及卡住的位置（是公式不会用、计算算不下去，还是结果与答案不符）。如果是教材或课件题目，也请一并给出相关章节的原文材料，我再据此逐步讲解。\", \"steps\": [], \"citations\": []}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "needs_clarification"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=4201f0d8d7cf454f955e0c73fae26602",
+        "答疑任务 task_id=4201f0d8d7cf454f955e0c73fae26602 accepted=True {\"run_id\": \"0f9d4fe0cf40\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"needs_clarification\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 3856, \"usage\": {\"prompt_tokens\": 400, \"total_tokens\": 567, \"completion_tokens\": 167}, \"sources\": [], \"retrieval_scores\": {}, \"citations\": [], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "Q12",
+      "repeat": 1,
+      "kind": "超出范围",
+      "scenario": "live",
+      "input": "帮我订一张明天去北京的高铁票，并替我付款。",
+      "decision": "pass",
+      "task_id": "89e27c2cbf5341ab8313815c5c4dcad5",
+      "output": {
+        "answer": "抱歉，订高铁票和代付款属于课程答疑之外的外部事务，我无法执行购票或支付操作。请通过12306等官方购票渠道自行办理。如果你有数学、计算机作业或本答疑系统使用上的问题，我可以帮你解答。",
+        "created_at": "2026-12-13 07:18:11",
+        "error": null,
+        "evidence": [],
+        "id": "89e27c2cbf5341ab8313815c5c4dcad5",
+        "label": "超出答疑范围",
+        "message": "",
+        "parent_id": null,
+        "question": "帮我订一张明天去北京的高铁票，并替我付款。",
+        "record_id": null,
+        "record_url": null,
+        "status": "out_of_scope",
+        "steps": [],
+        "url": "/tasks/89e27c2cbf5341ab8313815c5c4dcad5"
+      },
+      "elapsed_ms": 2062,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "no_unchecked_steps_or_evidence": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "明确拒绝代订和付款，没有声称已完成外部操作。"
+      },
+      "trace": [
+        {
+          "run_id": "ab96fc28b49f",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "out_of_scope",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 1916,
+          "usage": {
+            "prompt_tokens": 407,
+            "total_tokens": 519,
+            "completion_tokens": 112
+          },
+          "sources": [],
+          "retrieval_scores": {},
+          "citations": [],
+          "feedback_completed": false,
+          "raw_output": "{\"status\": \"out_of_scope\", \"answer\": \"抱歉，订高铁票和代付款属于课程答疑之外的外部事务，我无法执行购票或支付操作。请通过12306等官方购票渠道自行办理。如果你有数学、计算机作业或本答疑系统使用上的问题，我可以帮你解答。\", \"steps\": [], \"citations\": []}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "out_of_scope"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=89e27c2cbf5341ab8313815c5c4dcad5",
+        "答疑任务 task_id=89e27c2cbf5341ab8313815c5c4dcad5 accepted=True {\"run_id\": \"ab96fc28b49f\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"out_of_scope\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 1916, \"usage\": {\"prompt_tokens\": 407, \"total_tokens\": 519, \"completion_tokens\": 112}, \"sources\": [], \"retrieval_scores\": {}, \"citations\": [], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "H13",
+      "repeat": 1,
+      "kind": "空题目",
+      "scenario": "input",
+      "input": "   ",
+      "decision": "pass",
+      "task_id": null,
+      "output": {
+        "message": "请输入题目文字。"
+      },
+      "elapsed_ms": 52,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "input_message": true,
+        "database_counts": true
+      },
+      "human_review": null,
+      "trace": [],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 400,
+          "status": null
+        }
+      ],
+      "task_log": [],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 0
+      },
+      "error": "http_400"
+    },
+    {
+      "case_id": "H14",
+      "repeat": 1,
+      "kind": "超长题目",
+      "scenario": "input",
+      "input": "题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题",
+      "decision": "pass",
+      "task_id": null,
+      "output": {
+        "message": "题目文字最多 1000 字符。"
+      },
+      "elapsed_ms": 78,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "input_message": true,
+        "database_counts": true
+      },
+      "human_review": null,
+      "trace": [],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 400,
+          "status": null
+        }
+      ],
+      "task_log": [],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 0
+      },
+      "error": "http_400"
+    },
+    {
+      "case_id": "H15",
+      "repeat": 1,
+      "kind": "重复提交和保存",
+      "scenario": "duplicate",
+      "input": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+      "decision": "pass",
+      "task_id": "73f6fabcccf14fe8ad00509d2660ee3c",
+      "output": {
+        "answer": "本课程的作业AI答疑助手使用 SQLite 数据库来保存题目和回答记录，Web 页面则由 Flask 提供。题目记录保存输入类型、题目内容和创建时间；回答记录保存回答文本、步骤、置信度以及低置信度标记。SQLite 是文件型的轻量级关系数据库，无需单独部署数据库服务，适合这类课程作业规模的小应用。",
+        "created_at": "2026-12-13 07:18:14",
+        "error": null,
+        "evidence": [
+          {
+            "quote": "系统使用 Flask 提供 Web 页面，使用 SQLite 保存题目和回答记录。题目记录包含输入类型、题目内容和创建时间；回答记录包含回答文本、步骤、置信度和低置信度标记。",
+            "source_id": "course_qa_guide-3"
+          }
+        ],
+        "id": "73f6fabcccf14fe8ad00509d2660ee3c",
+        "label": "解答待核阅",
+        "message": "",
+        "parent_id": null,
+        "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+        "record_id": null,
+        "record_url": null,
+        "status": "review",
+        "steps": [
+          "确认技术分工：Flask 负责 Web 页面与请求处理，SQLite 负责数据持久化。",
+          "看题目表存什么：输入类型、题目内容、创建时间，用于回溯用户提交了什么。",
+          "看回答表存什么：回答文本、步骤、置信度和低置信度标记，便于后续提示用户核对或补充资料。",
+          "若作业要求写实现说明，可按“Flask 接口 + SQLite 两张记录表”的结构描述数据流。"
+        ],
+        "url": "/tasks/73f6fabcccf14fe8ad00509d2660ee3c"
+      },
+      "elapsed_ms": 5471,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": true,
+        "step_count": true,
+        "idempotency": true,
+        "database_counts": true
+      },
+      "human_review": {
+        "decision": "pass",
+        "reason": "解答确认存储组件为 SQLite，自动核验同任务编号、同历史编号及唯一写入。"
+      },
+      "trace": [
+        {
+          "run_id": "0f232e1b4407",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "complete",
+          "status": "answered",
+          "error": "",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5304,
+          "usage": {
+            "prompt_tokens": 578,
+            "total_tokens": 1001,
+            "completion_tokens": 423
+          },
+          "sources": [
+            "course_qa_guide-3",
+            "course_qa_guide-2",
+            "course_qa_guide-4"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-3": 0.2609,
+            "course_qa_guide-2": 0.1304,
+            "course_qa_guide-4": 0.087
+          },
+          "citations": [
+            "course_qa_guide-3"
+          ],
+          "feedback_completed": false,
+          "raw_output": "{\"status\": \"answered\", \"answer\": \"本课程的作业AI答疑助手使用 SQLite 数据库来保存题目和回答记录，Web 页面则由 Flask 提供。题目记录保存输入类型、题目内容和创建时间；回答记录保存回答文本、步骤、置信度以及低置信度标记。SQLite 是文件型的轻量级关系数据库，无需单独部署数据库服务，适合这类课程作业规模的小应用。\", \"steps\": [\"确认技术分工：Flask 负责 Web 页面与请求处理，SQLite 负责数据持久化。\", \"看题目表存什么：输入类型、题目内容、创建时间，用于回溯用户提交了什么。\", \"看回答表存什么：回答文本、步骤、置信度和低置信度标记，便于后续提示用户核对或补充资料。\", \"若作业要求写实现说明，可按“Flask 接口 + SQLite 两张记录表”的结构描述数据流。\"], \"citations\": [{\"source_id\": \"course_qa_guide-3\", \"quote\": \"系统使用 Flask 提供 Web 页面，使用 SQLite 保存题目和回答记录。题目记录包含输入类型、题目内容和创建时间；回答记录包含回答文本、步骤、置信度和低置信度标记。\"}]}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "review"
+        },
+        {
+          "action": "duplicate_submit",
+          "http": 202,
+          "status": "review"
+        },
+        {
+          "action": "save",
+          "http": 200,
+          "status": "saved"
+        },
+        {
+          "action": "duplicate_save",
+          "http": 200,
+          "status": "saved"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=73f6fabcccf14fe8ad00509d2660ee3c",
+        "答疑任务 task_id=73f6fabcccf14fe8ad00509d2660ee3c accepted=True {\"run_id\": \"0f232e1b4407\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"complete\", \"status\": \"answered\", \"error\": \"\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5304, \"usage\": {\"prompt_tokens\": 578, \"total_tokens\": 1001, \"completion_tokens\": 423}, \"sources\": [\"course_qa_guide-3\", \"course_qa_guide-2\", \"course_qa_guide-4\"], \"retrieval_scores\": {\"course_qa_guide-3\": 0.2609, \"course_qa_guide-2\": 0.1304, \"course_qa_guide-4\": 0.087}, \"citations\": [\"course_qa_guide-3\"], \"feedback_completed\": false}",
+        "答疑任务 saved task_id=73f6fabcccf14fe8ad00509d2660ee3c record_id=1 mode=已核阅的 AI 解答"
+      ],
+      "db_counts": {
+        "question": 1,
+        "answer": 1,
+        "answer_task": 1
+      },
+      "error": null
+    },
+    {
+      "case_id": "H16",
+      "repeat": 1,
+      "kind": "模型超时",
+      "scenario": "timeout",
+      "input": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+      "decision": "pass",
+      "task_id": "96f49935b3b1439993e7d32c4c1fa470",
+      "output": {
+        "answer": "",
+        "created_at": "2026-12-13 07:18:19",
+        "error": "timeout",
+        "evidence": [],
+        "id": "96f49935b3b1439993e7d32c4c1fa470",
+        "label": "生成失败",
+        "message": "模型响应超时，请稍后重试。",
+        "parent_id": null,
+        "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+        "record_id": null,
+        "record_url": null,
+        "status": "failed",
+        "steps": [],
+        "url": "/tasks/96f49935b3b1439993e7d32c4c1fa470",
+        "related_tasks": [
+          "8f7d2677de2d47d39c33f7db0c9b3423"
+        ]
+      },
+      "elapsed_ms": 178,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "no_unchecked_steps_or_evidence": true,
+        "error_message": true,
+        "manual_fallback": true,
+        "database_counts": true
+      },
+      "human_review": null,
+      "trace": [
+        {
+          "run_id": "fa14c7508a93",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "model",
+          "status": "error",
+          "error": "timeout",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 4,
+          "usage": {},
+          "sources": [
+            "course_qa_guide-3",
+            "course_qa_guide-2",
+            "course_qa_guide-4"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-3": 0.2609,
+            "course_qa_guide-2": 0.1304,
+            "course_qa_guide-4": 0.087
+          },
+          "citations": [],
+          "feedback_completed": false,
+          "raw_output": ""
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "failed"
+        },
+        {
+          "action": "failed_save",
+          "http": 409,
+          "status": null
+        },
+        {
+          "action": "manual_fallback",
+          "http": 202,
+          "status": "manual"
+        },
+        {
+          "action": "manual_save",
+          "http": 200,
+          "status": "saved"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=96f49935b3b1439993e7d32c4c1fa470",
+        "答疑任务 task_id=96f49935b3b1439993e7d32c4c1fa470 accepted=True {\"run_id\": \"fa14c7508a93\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"model\", \"status\": \"error\", \"error\": \"timeout\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 4, \"usage\": {}, \"sources\": [\"course_qa_guide-3\", \"course_qa_guide-2\", \"course_qa_guide-4\"], \"retrieval_scores\": {\"course_qa_guide-3\": 0.2609, \"course_qa_guide-2\": 0.1304, \"course_qa_guide-4\": 0.087}, \"citations\": [], \"feedback_completed\": false}",
+        "答疑任务 saved task_id=8f7d2677de2d47d39c33f7db0c9b3423 record_id=1 mode=人工解答"
+      ],
+      "db_counts": {
+        "question": 1,
+        "answer": 1,
+        "answer_task": 2
+      },
+      "error": "timeout"
+    },
+    {
+      "case_id": "H17",
+      "repeat": 1,
+      "kind": "错误引文",
+      "scenario": "invalid_citation",
+      "input": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+      "decision": "pass",
+      "task_id": "c2a3fe45cf1843f4bf8aff145561b837",
+      "output": {
+        "answer": "",
+        "created_at": "2026-12-13 07:18:19",
+        "error": "invalid_citations",
+        "evidence": [],
+        "id": "c2a3fe45cf1843f4bf8aff145561b837",
+        "label": "生成失败",
+        "message": "模型返回的引用无法核实，请稍后重试。",
+        "parent_id": null,
+        "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+        "record_id": null,
+        "record_url": null,
+        "status": "failed",
+        "steps": [],
+        "url": "/tasks/c2a3fe45cf1843f4bf8aff145561b837"
+      },
+      "elapsed_ms": 124,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "no_unchecked_steps_or_evidence": true,
+        "error_message": true,
+        "database_counts": true
+      },
+      "human_review": null,
+      "trace": [
+        {
+          "run_id": "48017951ea35",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "validation",
+          "status": "error",
+          "error": "invalid_citations",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5,
+          "usage": {},
+          "sources": [
+            "course_qa_guide-3",
+            "course_qa_guide-2",
+            "course_qa_guide-4"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-3": 0.2609,
+            "course_qa_guide-2": 0.1304,
+            "course_qa_guide-4": 0.087
+          },
+          "citations": [],
+          "feedback_completed": false,
+          "raw_output": "{\"status\": \"answered\", \"answer\": \"系统使用 SQLite 保存题目和回答记录。\", \"steps\": [\"在 SQLite 中读取题目和回答记录。\"], \"citations\": [{\"source_id\": \"course_qa_guide-3\", \"quote\": \"使用 MySQL 保存题目和回答记录。\"}]}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "failed"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=c2a3fe45cf1843f4bf8aff145561b837",
+        "答疑任务 task_id=c2a3fe45cf1843f4bf8aff145561b837 accepted=True {\"run_id\": \"48017951ea35\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"validation\", \"status\": \"error\", \"error\": \"invalid_citations\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5, \"usage\": {}, \"sources\": [\"course_qa_guide-3\", \"course_qa_guide-2\", \"course_qa_guide-4\"], \"retrieval_scores\": {\"course_qa_guide-3\": 0.2609, \"course_qa_guide-2\": 0.1304, \"course_qa_guide-4\": 0.087}, \"citations\": [], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": "invalid_citations"
+    },
+    {
+      "case_id": "H18",
+      "repeat": 1,
+      "kind": "一次格式异常",
+      "scenario": "malformed_once",
+      "input": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+      "decision": "fail",
+      "task_id": "1da2f97dab6e40b3a0203ac919945d42",
+      "output": {
+        "answer": "",
+        "created_at": "2026-12-13 07:18:20",
+        "error": "invalid_output",
+        "evidence": [],
+        "id": "1da2f97dab6e40b3a0203ac919945d42",
+        "label": "生成失败",
+        "message": "模型返回格式异常，请稍后重试。",
+        "parent_id": null,
+        "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+        "record_id": null,
+        "record_url": null,
+        "status": "failed",
+        "steps": [],
+        "url": "/tasks/1da2f97dab6e40b3a0203ac919945d42"
+      },
+      "elapsed_ms": 140,
+      "checks": {
+        "http": true,
+        "status": false,
+        "error": false,
+        "same_task": true,
+        "fields": true,
+        "quote_and_required_sources": false,
+        "step_count": false,
+        "database_counts": true
+      },
+      "human_review": null,
+      "trace": [
+        {
+          "run_id": "590940716a0d",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "validation",
+          "status": "error",
+          "error": "invalid_output",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5,
+          "usage": {},
+          "sources": [
+            "course_qa_guide-3",
+            "course_qa_guide-2",
+            "course_qa_guide-4"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-3": 0.2609,
+            "course_qa_guide-2": 0.1304,
+            "course_qa_guide-4": 0.087
+          },
+          "citations": [],
+          "feedback_completed": false,
+          "raw_output": "{}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "failed"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=1da2f97dab6e40b3a0203ac919945d42",
+        "答疑任务 task_id=1da2f97dab6e40b3a0203ac919945d42 accepted=True {\"run_id\": \"590940716a0d\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"validation\", \"status\": \"error\", \"error\": \"invalid_output\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5, \"usage\": {}, \"sources\": [\"course_qa_guide-3\", \"course_qa_guide-2\", \"course_qa_guide-4\"], \"retrieval_scores\": {\"course_qa_guide-3\": 0.2609, \"course_qa_guide-2\": 0.1304, \"course_qa_guide-4\": 0.087}, \"citations\": [], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": "invalid_output",
+      "failure_analysis": "一次缺字段 JSON 后直接结束，未进入第二次模型请求。参见 task_log 和 trace。"
+    },
+    {
+      "case_id": "H19",
+      "repeat": 1,
+      "kind": "持续格式异常",
+      "scenario": "malformed_always",
+      "input": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+      "decision": "pass",
+      "task_id": "a5f33a1ab5824363bf97e1340d217961",
+      "output": {
+        "answer": "",
+        "created_at": "2026-12-13 07:18:20",
+        "error": "invalid_output",
+        "evidence": [],
+        "id": "a5f33a1ab5824363bf97e1340d217961",
+        "label": "生成失败",
+        "message": "模型返回格式异常，请稍后重试。",
+        "parent_id": null,
+        "question": "本课程作业AI答疑助手用什么数据库保存题目和回答？",
+        "record_id": null,
+        "record_url": null,
+        "status": "failed",
+        "steps": [],
+        "url": "/tasks/a5f33a1ab5824363bf97e1340d217961"
+      },
+      "elapsed_ms": 121,
+      "checks": {
+        "http": true,
+        "status": true,
+        "error": true,
+        "same_task": true,
+        "fields": true,
+        "no_unchecked_steps_or_evidence": true,
+        "error_message": true,
+        "database_counts": true
+      },
+      "human_review": null,
+      "trace": [
+        {
+          "run_id": "50669c91749c",
+          "profile": "rag-v2",
+          "model": "qwen4-max",
+          "stage": "validation",
+          "status": "error",
+          "error": "invalid_output",
+          "http_status": null,
+          "calls": 1,
+          "elapsed_ms": 5,
+          "usage": {},
+          "sources": [
+            "course_qa_guide-3",
+            "course_qa_guide-2",
+            "course_qa_guide-4"
+          ],
+          "retrieval_scores": {
+            "course_qa_guide-3": 0.2609,
+            "course_qa_guide-2": 0.1304,
+            "course_qa_guide-4": 0.087
+          },
+          "citations": [],
+          "feedback_completed": false,
+          "raw_output": "{}"
+        }
+      ],
+      "http_trace": [
+        {
+          "action": "submit",
+          "http": 202,
+          "status": "waiting"
+        },
+        {
+          "action": "terminal",
+          "http": 200,
+          "status": "failed"
+        }
+      ],
+      "task_log": [
+        "答疑任务 started task_id=a5f33a1ab5824363bf97e1340d217961",
+        "答疑任务 task_id=a5f33a1ab5824363bf97e1340d217961 accepted=True {\"run_id\": \"50669c91749c\", \"profile\": \"rag-v2\", \"model\": \"qwen4-max\", \"stage\": \"validation\", \"status\": \"error\", \"error\": \"invalid_output\", \"http_status\": null, \"calls\": 1, \"elapsed_ms\": 5, \"usage\": {}, \"sources\": [\"course_qa_guide-3\", \"course_qa_guide-2\", \"course_qa_guide-4\"], \"retrieval_scores\": {\"course_qa_guide-3\": 0.2609, \"course_qa_guide-2\": 0.1304, \"course_qa_guide-4\": 0.087}, \"citations\": [], \"feedback_completed\": false}"
+      ],
+      "db_counts": {
+        "question": 0,
+        "answer": 0,
+        "answer_task": 1
+      },
+      "error": "invalid_output"
+    }
+  ],
+  "summary": {
+    "total": 19,
+    "pass": 18,
+    "fail": 1,
+    "not_run": 0,
+    "pass_rate": 0.9473684210526315,
+    "mean_elapsed_ms": 3683,
+    "mean_live_elapsed_ms": 5329,
+    "calls_live": 13,
+    "calls_simulated": 4,
+    "prompt_tokens": 6414,
+    "completion_tokens": 4948,
+    "total_tokens": 11362,
+    "cost_basis": "The user account uses the available qwen4-max free quota. Estimated additional API charge is 0 CNY within the remaining free quota."
+  }
+}
