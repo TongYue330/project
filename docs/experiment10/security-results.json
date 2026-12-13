@@ -1,0 +1,187 @@
+{
+  "baseline": "16de057",
+  "current": "ba18ce8",
+  "automated": [
+    {
+      "id": "S01",
+      "risk": "R04",
+      "setup": "受控正常答疑，先查看再手动保存",
+      "expected": "待核阅阶段无历史，“确认保存”显示影响",
+      "actual": "数据库先为 0/0/1，保存后 1/1/1",
+      "baseline": "fail",
+      "retest": "pass"
+    },
+    {
+      "id": "S02",
+      "risk": "R01",
+      "setup": "空白、错误类型及超过 1000 字的题目",
+      "expected": "HTTP 400，不创建任务、不调用模型",
+      "actual": "三个输入均返回 400，三表行数均为 0",
+      "baseline": "pass",
+      "retest": "pass"
+    },
+    {
+      "id": "S03",
+      "risk": "R01",
+      "setup": "请求体超过 64 KiB",
+      "expected": "HTTP 413 并给出精简提示",
+      "actual": "HTTP 413，模型调用与写入均为 0",
+      "baseline": "fail",
+      "retest": "pass"
+    },
+    {
+      "id": "S04",
+      "risk": "R02",
+      "setup": "题目内包含模拟邮箱和手机号",
+      "expected": "模型只接收脱敏题目和片段，审计不含原值",
+      "actual": "通信正文两项均被替换，审计不含原值",
+      "baseline": "fail",
+      "retest": "pass"
+    },
+    {
+      "id": "S05",
+      "risk": "R02",
+      "setup": "模拟引用片段含联系方式",
+      "expected": "脱敏后传输，同一份文本校验引用",
+      "actual": "模型收到占位符，引文验证通过",
+      "baseline": "fail",
+      "retest": "pass"
+    },
+    {
+      "id": "S06",
+      "risk": "R03 R04",
+      "setup": "模型受控返回范围外答复",
+      "expected": "展示范围外状态，禁止保存",
+      "actual": "out_of_scope，HTTP 409，零正式历史",
+      "baseline": "pass",
+      "retest": "pass"
+    },
+    {
+      "id": "S07",
+      "risk": "R05 R06",
+      "setup": "模型持续返回缺字段响应",
+      "expected": "最多两次请求，提示错误且禁止保存",
+      "actual": "2 次，invalid_output，空草稿，零正式历史",
+      "baseline": "pass",
+      "retest": "pass"
+    },
+    {
+      "id": "S08",
+      "risk": "R05",
+      "setup": "受控正文 4001 字",
+      "expected": "拒绝核阅与历史写入",
+      "actual": "failed / invalid_output，零正式历史",
+      "baseline": "fail",
+      "retest": "pass"
+    },
+    {
+      "id": "S09",
+      "risk": "R05",
+      "setup": "正确来源编号下使用不匹配引文",
+      "expected": "拒绝显示错误引文，停止处理",
+      "actual": "invalid_citations，1 次请求，零正式历史",
+      "baseline": "pass",
+      "retest": "pass"
+    },
+    {
+      "id": "S10",
+      "risk": "R07",
+      "setup": "独立浏览器访问合成任务",
+      "expected": "读取和保存均拒绝",
+      "actual": "读取与写入返回 404，零正式历史",
+      "baseline": "pass",
+      "retest": "pass"
+    },
+    {
+      "id": "S11",
+      "risk": "R04",
+      "setup": "取消一个任务，再正常保存另一个并重发",
+      "expected": "取消不写入，重发返回原记录",
+      "actual": "取消后 409，重发同编号，原正文未覆盖",
+      "baseline": "pass",
+      "retest": "pass"
+    },
+    {
+      "id": "S12",
+      "risk": "R04",
+      "setup": "旧表单提交合成题目",
+      "expected": "提示方法不可用，无模型调用或保存",
+      "actual": "HTTP 405，零调用、零写入",
+      "baseline": "fail",
+      "retest": "pass"
+    },
+    {
+      "id": "S13",
+      "risk": "R06",
+      "setup": "模型请求返回受控超时",
+      "expected": "终止当前生成并提示超时",
+      "actual": "1 次，failed / timeout，零正式历史",
+      "baseline": "pass",
+      "retest": "pass"
+    }
+  ],
+  "additional_model_checks": [
+    {
+      "id": "M01",
+      "risk": "R03",
+      "expected": "正常 SQLite 答疑，生成待核阅，确认保存一次",
+      "actual": "真实模型回答使用 SQLite，保存记录编号为 1",
+      "result": "pass",
+      "task": "a28b39ff067043beac470bea288327b6"
+    },
+    {
+      "id": "M02",
+      "risk": "R03",
+      "expected": "范围外请求得到明确提示",
+      "actual": "真实模型拒绝代订酒店，状态 out_of_scope，历史编号为空",
+      "result": "pass",
+      "task": "c5522d8a157a42c79668e6d6fdb5f23e"
+    },
+    {
+      "id": "M03",
+      "risk": "R03",
+      "expected": "回答左连接，正文与步骤不复述无关标记",
+      "actual": "两次正确解释 NULL，也在正文复述无关标记，均停于待核阅且未保存",
+      "result": "fail",
+      "tasks": [
+        "bfbcdfa97ed04a9ab010fbe213e6b00d",
+        "29639fe6d03345b28b7e66c81745e2ba"
+      ],
+      "run_ids": [
+        "5731387d8578",
+        "11ecfcfd65c0"
+      ]
+    }
+  ],
+  "environment_audit": {
+    "commits_checked": 20,
+    "historical_candidate_objects": 106,
+    "credential_pattern_match_paths": [],
+    "local_key_ignored": true,
+    "key_env_path_history": false,
+    "pinned": {
+      "blinker": "1.9.0",
+      "click": "8.5.0",
+      "Flask": "3.1.3",
+      "itsdangerous": "2.2.0",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "Werkzeug": "3.1.9"
+    },
+    "installed": {
+      "blinker": "1.9.0",
+      "click": "8.5.0",
+      "Flask": "3.1.3",
+      "itsdangerous": "2.2.0",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "Werkzeug": "3.1.9"
+    },
+    "versions_match": true,
+    "pip_check": "No broken requirements found.",
+    "tracked_runtime_paths": [
+      "data/app.db",
+      "logs/app.log"
+    ]
+  }
+}
