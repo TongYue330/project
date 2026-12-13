@@ -43,7 +43,7 @@ class PrototypeConfig:
     api_key: str = field(default="", repr=False)
     temperature: float = 0.2
     top_p: float = 0.8
-    max_tokens: int = 600
+    max_tokens: int = 1200
     timeout_seconds: int = 20
     max_question_chars: int = 1000
     top_k: int = 3
