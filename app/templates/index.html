@@ -1,7 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>欢迎使用课程作业AI答疑助手</h2>
-<p>上传题目，获取分步骤解答。</p>
-<a class="btn" href="{{ url_for('main.upload') }}">上传题目</a>
-<a class="btn" href="{{ url_for('main.history') }}">查看历史记录</a>
+<section class="intro">
+    <h2>从一道题开始</h2>
+    <p>输入文字或上传题目图片，查看分步解答。优先参考课程笔记，资料不足时由千问补充学科知识。<br>确认保存后，随时从本机历史记录中回看。</p>
+    <div class="task-actions">
+        <a class="btn" href="{{ url_for('main.upload') }}">上传题目</a>
+        <a class="task-secondary" href="{{ url_for('main.history') }}">查看历史记录</a>
+    </div>
+</section>
+<h3>试试这些问题</h3>
+<p class="hint">选择一道示例题，可修改后再提交。</p>
+<div class="examples">
+{% for topic, question in [('SQL','SQL 中，WHERE 和 HAVING 分别在什么时候筛选？'),('Python','Python 列表和元组有什么区别？再解释列表 append 的均摊时间复杂度及其原因。'),('高等数学','求定积分 ∫₀¹ (3x² + 2x) dx，写出过程。')] %}
+    <a href="{{ url_for('main.upload', example=question) }}"><strong>{{ topic }}</strong>{{ question }}</a>
+{% endfor %}
+</div>
 {% endblock %}

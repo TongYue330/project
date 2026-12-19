@@ -11,16 +11,17 @@ from uuid import uuid4
 
 from .prototype_config import (
     ANSWER_STATUSES, DEFAULT_PROFILE, DIRECT, DIRECT_PROMPT, GROUNDED_PROMPT, OUTPUT_PROMPT,
-    PROFILES, PrototypeConfig,
+    HYBRID, HYBRID_PROMPT, PROFILES, PrototypeConfig,
 )
 from .rag import retrieve
+from .arithmetic import calculate
 
 
 FAILURE_MESSAGES = {
     "empty_input": "请输入题目文字。",
     "input_too_long": "题目超过字数限制，请精简后再提交。",
     "retrieval_error": "本地答疑资料读取失败，请稍后重试。",
-    "missing_key": "模型服务尚未配置，请联系项目维护者。",
+    "missing_key": "未配置模型密钥。请设置 DASHSCOPE_API_KEY 后重启服务，或先填写人工解答。",
     "timeout": "模型响应超时，请稍后重试。",
     "http_error": "模型服务暂时不可用，请稍后重试。",
     "network_error": "模型连接失败，请稍后重试。",
@@ -34,6 +35,14 @@ NON_ANSWER_MESSAGES = {
     "out_of_scope": "此原型仅处理课程作业和答疑系统使用问题。",
 }
 
+
+# Concrete local arrangements and deployment facts cannot be filled in from general knowledge.
+PRIVATE_FACT = re.compile(
+    r"考试(?:的)?(?:具体)?(?:日期|时间|地点|教室|安排)|(?:期末|期中|考试).{0,12}(?:哪天|几号|几点|在哪|什么时候)"
+    r"|课程通知|老师(?:的要求是什么|要求什么时候)|(?:本|该|这个|我们学校的?)答疑(?:系统|助手)|课程作业\s*AI\s*答疑助手"
+    r"|(?:本项目|本系统|我们学校|本校|本学期|这门课|本课程).{0,24}(?:使用什么|采用什么|用什么|上限|配额|部署|配置|安排)"
+    r"|(?:个人账户|账号|账户).{0,16}(?:配额|上限|最多能保存)", re.I
+)
 
 CONTACT_FIELDS = (
     (re.compile(r"(?<![A-Za-z0-9_.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[邮箱已隐藏]"),
@@ -76,11 +85,12 @@ class Outcome:
     raw_output: str = ""
     attempts: list = field(default_factory=list)
     feedback_completed: bool = False
+    basis: str = ""
 
     def trace(self):
         return {
             "run_id": self.run_id, "profile": self.profile, "model": self.model,
-            "stage": self.stage, "status": self.status, "error": self.error,
+            "stage": self.stage, "status": self.status, "error": self.error, "basis": self.basis,
             "http_status": self.http_status, "calls": self.calls,
             "elapsed_ms": self.elapsed_ms, "usage": self.usage,
             "sources": self.sources, "retrieval_scores": self.retrieved,
@@ -116,15 +126,17 @@ def request_model(messages, config):
         raise ModelFailure(code) from exc
 
 
-def _parse_output(raw, *, complete_feedback=False):
+def _parse_output(raw, *, complete_feedback=False, hybrid=False):
     content = json.loads(raw)
     if not isinstance(content, dict) or set(content) != {"status", "answer", "steps", "citations"}:
         raise ValueError("expected four structured output fields")
     status, answer, steps, citations = (content[key] for key in ("status", "answer", "steps", "citations"))
-    if not isinstance(status, str) or status not in ANSWER_STATUSES:
+    extra = {"general", "mixed"} if hybrid else set()
+    if not isinstance(status, str) or status not in ANSWER_STATUSES | extra:
         raise ValueError("invalid status")
+    answered = status == "answered" or status in extra
     if not isinstance(answer, str) or len(answer.strip()) > 4000 or (
-        not answer.strip() and (not complete_feedback or status == "answered")
+        not answer.strip() and (not complete_feedback or answered)
     ):
         raise ValueError("empty answer")
     if not isinstance(steps, list) or not all(
@@ -137,17 +149,18 @@ def _parse_output(raw, *, complete_feedback=False):
         for cite in citations
     ):
         raise ValueError("invalid citation objects")
-    if status == "answered" and not 1 <= len(steps) <= 4:
+    if answered and not 1 <= len(steps) <= 4:
         raise ValueError("answered requires one to four steps")
-    if status != "answered" and (steps or citations):
+    if not answered and (steps or citations):
         raise ValueError("non-answers cannot contain steps or citations")
-    return status, answer.strip(), [step.strip() for step in steps], citations
+    # The review form uses one line per step, including when saved unchanged.
+    return status, answer.strip(), [" ".join(step.strip().splitlines()) for step in steps], citations
 
 
 def _validate_evidence(profile, status, citations, sources):
-    if profile == DIRECT and citations:
+    if (profile == DIRECT or status == "general") and citations:
         raise ModelFailure("invalid_citations")
-    if profile != DIRECT and status == "answered":
+    if profile != DIRECT and status in ("answered", "mixed"):
         if not citations or any(
             cite["quote"] not in sources.get(cite["source_id"], "") for cite in citations
         ):
@@ -173,7 +186,7 @@ def _generate_checked(messages, config, profile, sources, result):
             result.model = response.get("model") or config.model
             raw = response["choices"][0]["message"]["content"]
             result.raw_output = raw if isinstance(raw, str) else ""
-            parsed = _parse_output(raw, complete_feedback=profile != DIRECT)
+            parsed = _parse_output(raw, complete_feedback=profile != DIRECT, hybrid=profile == HYBRID)
             _validate_evidence(profile, parsed[0], parsed[3], sources)
             return parsed
         except (AttributeError, IndexError, KeyError, TypeError, ValueError):
@@ -201,9 +214,17 @@ def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
         if len(question) > config.max_question_chars:
             raise ModelFailure("input_too_long")
 
+        calculation = calculate(question) if profile != DIRECT else None
+        if calculation:
+            result.model = "local-arithmetic"
+            result.basis = "local"
+            result.status, result.answer, result.steps = calculation
+            result.stage = "complete"
+            return result
+
         question = redact_model_text(question, config)
         sources = {}
-        prompt = DIRECT_PROMPT
+        prompt = OUTPUT_PROMPT + DIRECT_PROMPT
         user_input = question
         if profile != DIRECT:
             result.stage = "retrieval"
@@ -214,19 +235,27 @@ def answer_course_question(question, profile=DEFAULT_PROFILE, *, config=None):
             sources = {chunk["id"]: redact_model_text(chunk["text"], config) for chunk in chunks}
             result.sources = list(sources)
             result.retrieved = {chunk["id"]: chunk["score"] for chunk in chunks}
-            prompt = GROUNDED_PROMPT
+            prompt = HYBRID_PROMPT if profile == HYBRID else OUTPUT_PROMPT + GROUNDED_PROMPT
             user_input = json.dumps({
                 "question": question,
                 "references": [{"source_id": chunk_id, "text": text} for chunk_id, text in sources.items()],
             }, ensure_ascii=False)
         messages = [
-            {"role": "system", "content": OUTPUT_PROMPT + prompt},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": user_input},
         ]
         result.stage = "model"
         if not config.api_key:
             raise ModelFailure("missing_key")
         status, answer, steps, citations = _generate_checked(messages, config, profile, sources, result)
+        if status in ("general", "mixed"):
+            if PRIVATE_FACT.search(question):
+                status, answer, steps, citations = "insufficient_evidence", "", [], []
+            else:
+                result.basis = status
+                status = "answered"
+        elif status == "answered":
+            result.basis = "notes" if citations else "general"
         if not answer:
             answer = NON_ANSWER_MESSAGES[status]
             result.feedback_completed = True

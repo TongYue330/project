@@ -8,6 +8,8 @@ from flask import Blueprint, current_app, jsonify, make_response, render_templat
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from . import answer_tasks as tasks
+from . import image_question
+from .course_qa import ModelFailure
 from .logger import logger
 from .prototype_config import PrototypeConfig
 
@@ -40,6 +42,7 @@ def upload_page():
         return database_error(error)
     result = make_response(render_template(
         "task_upload.html", recent=recent, labels=STATUS_LABELS,
+        configured=bool(PrototypeConfig.from_env().api_key or current_app.config.get("ANSWER_TASK_GENERATOR")),
         max_question=PrototypeConfig().max_question_chars,
     ))
     result.set_cookie(OWNER_COOKIE, owner, httponly=True, samesite="Lax", secure=request.is_secure,
@@ -68,6 +71,12 @@ def _text(body, name, label, limit, *, required=True):
 
 
 def _present(task):
+    if task["error"] == "http_error" and task["metrics"]:
+        code = task["metrics"]["http_status"]
+        if code in (401, 403):
+            task["message"] = f"模型服务拒绝了请求（HTTP {code}）。请检查密钥和模型权限，或填写人工解答。"
+        elif code == 429:
+            task["message"] = "模型服务限流或额度不足（HTTP 429）。请稍后重试或填写人工解答。"
     task["url"] = url_for("answer_tasks.task_page", task_id=task["id"])
     task["label"] = STATUS_LABELS[task["status"]]
     task["record_url"] = url_for("main.detail", question_id=task["record_id"]) if task["record_id"] else None
@@ -83,6 +92,8 @@ def task_error(error):
 
 @bp.errorhandler(RequestEntityTooLarge)
 def request_too_large(error):
+    if request.endpoint == "answer_tasks.recognize":
+        return task_error(tasks.TaskError("图片不能超过 8 MB，请压缩或裁剪后重试。", 413))
     return task_error(tasks.TaskError("请求体超过 64 KiB，请精简内容后再提交。", 413))
 
 
@@ -98,13 +109,42 @@ def no_cache(response):
     return response
 
 
+@bp.post("/api/question-image")
+def recognize():
+    _owner()
+    if request.mimetype not in ("image/jpeg", "image/png", "image/webp"):
+        raise tasks.TaskError("请选择 JPG、PNG 或 WebP 图片。", 415)
+    request.max_content_length = image_question.MAX_BYTES
+    if not image_question.SLOTS.acquire(blocking=False):
+        raise tasks.TaskError("正在处理其他图片，请稍后重试。", 429)
+    try:
+        result = image_question.transcribe(request.get_data(cache=False))
+    except image_question.ImageInputError as exc:
+        raise tasks.TaskError(str(exc), 422) from exc
+    except ModelFailure as exc:
+        logger.warning("识图失败 error=%s http=%s", exc.code, exc.http_status)
+        messages = {
+            "missing_key": "尚未配置模型密钥，请先输入文字题目。",
+            "timeout": "识图超时，请裁剪图片后重试或手动输入。",
+            "invalid_output": "识别结果格式异常，请重试或手动输入。",
+        }
+        message = messages.get(exc.code, "识图服务暂不可用，请检查网络和视觉模型配置，或手动输入。")
+        if exc.http_status in (401, 403):
+            message = "识图请求被拒绝，请检查密钥及视觉模型权限。"
+        raise tasks.TaskError(message, 503) from exc
+    finally:
+        image_question.SLOTS.release()
+    logger.info("识图完成 elapsed_ms=%s tokens=%s", result["elapsed_ms"], result["total_tokens"])
+    return jsonify(result)
+
+
 @bp.post("/api/answer-tasks")
 def new_task():
     owner = _owner()
     body = _json()
     question = _text(body, "question", "题目文字", PrototypeConfig().max_question_chars)
     key, mode, parent = body.get("request_key"), body.get("mode"), body.get("parent_id")
-    if not isinstance(key, str) or not TOKEN.fullmatch(key) or mode not in ("ai", "manual"):
+    if not isinstance(key, str) or not TOKEN.fullmatch(key) or mode not in ("ai", "image", "manual"):
         raise tasks.TaskError("请重新提交题目。", 400)
     if parent is not None and (not isinstance(parent, str) or not TOKEN.fullmatch(parent)):
         raise tasks.TaskError("原任务编号无效。", 400)

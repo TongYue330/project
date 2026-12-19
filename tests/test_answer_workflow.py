@@ -75,11 +75,90 @@ class AnswerWorkflowTests(unittest.TestCase):
         self.assertIn("SQLite", self.client.get("/history").get_data(as_text=True))
         self.assertEqual(self.counts(), (1, 1, 1))
 
+    def test_local_sum_review_and_save(self):
+        self.app.config.pop("ANSWER_TASK_GENERATOR")
+        task = self.submit("867678+677868796等于多少").json
+        result = self.wait_for(task, "review")
+        self.assertEqual(result["metrics"]["calls"], 0)
+        self.assertIn("678736474", result["answer"])
+        saved = self.save(task, result["answer"], "\n".join(result["steps"])).json
+        detail = self.client.get(saved["record_url"]).get_data(as_text=True)
+        self.assertIn("已核阅的本地计算", detail)
+        self.assertNotIn("已核阅的 AI 解答", detail)
+
+    def test_model_basis_survives_review_and_history(self):
+        for basis, label in (("notes", "本地知识库"), ("general", "模型通用知识"),
+                             ("mixed", "本地知识库 + 模型通用知识")):
+            result = answer("例题")
+            result.basis = basis
+            if basis == "general":
+                result.citations = []
+            self.app.config["ANSWER_TASK_GENERATOR"] = lambda _, value=result: value
+            task = self.submit("例题").json
+            self.assertEqual(self.wait_for(task, "review")["metrics"]["basis"], basis)
+            saved = self.save(task, "核阅后修改").json
+            detail = self.client.get(saved["record_url"]).get_data(as_text=True)
+            self.assertIn("原草稿依据：" + label, detail)
+            self.assertEqual("原 AI 草稿引用" in detail, basis != "general")
+
     def test_e02_invalid_input_is_rejected_before_queue(self):
         self.assertEqual(self.submit("  ").status_code, 400)
         self.assertEqual(self.submit("题" * 1001).status_code, 400)
         self.assertEqual(self.submit(42).status_code, 400)
         self.assertEqual(self.counts(), (0, 0, 0))
+
+    def test_stalled_generation_can_fall_back_and_late_result_is_discarded(self):
+        release = Event()
+        self.app.config["ANSWER_TASK_GENERATOR"] = lambda q: (release.wait(4), answer(q))[1]
+        try:
+            task = self.submit("模拟后台无响应").json
+            self.wait_for(task, "processing")
+            with closing(get_db(self.app)) as conn, conn:
+                conn.execute("UPDATE answer_task SET updated_at=datetime('now','-61 seconds')")
+            self.assertEqual(self.state(task)["error"], "timeout")
+            fallback = self.submit("人工继续", mode="manual", parent_id=task["id"])
+            self.assertEqual(fallback.json["status"], "manual")
+        finally:
+            release.set()
+        self.app.extensions["answer_task_executor"].shutdown()
+        self.assertEqual(self.state(task)["status"], "failed")
+        self.assertEqual(self.counts(), (0, 0, 2))
+
+    def test_metrics_survive_save_without_inventing_confidence(self):
+        result = answer("SQLite")
+        result.usage = {"total_tokens": 321}
+        result.elapsed_ms = 1234
+        self.app.config["ANSWER_TASK_GENERATOR"] = lambda _: result
+        task = self.submit("SQLite").json
+        metrics = self.wait_for(task, "review")["metrics"]
+        self.assertEqual((metrics["total_tokens"], metrics["elapsed_ms"]), (321, 1234))
+        self.save(task, result.answer, result.steps[0])
+        self.assertEqual(self.state(task)["metrics"], metrics)
+        with closing(get_db(self.app)) as conn:
+            self.assertIsNone(conn.execute("SELECT confidence FROM answer").fetchone()[0])
+
+    def test_history_shows_latest_once_and_handles_missing_text(self):
+        with closing(get_db(self.app)) as conn, conn:
+            conn.execute("INSERT INTO question(input_type) VALUES('image')")
+            for value in ("最初答案", "更新答案"):
+                conn.execute("INSERT INTO answer(question_id,content,steps_json) VALUES(1,?,'null')", (value,))
+        history = self.client.get("/history").get_data(as_text=True)
+        self.assertIn("图片题目", history)
+        self.assertIn("更新答案", history)
+        self.assertNotIn("最初答案", history)
+        self.assertEqual(self.client.get("/detail/1").status_code, 200)
+
+    def test_database_failure_does_not_look_like_empty_history(self):
+        self.app.config["DATABASE"] = self.app.config["DATABASE"] + ".empty"
+        with self.assertLogs(self.app.logger, level="ERROR"):
+            self.assertEqual(self.client.get("/history").status_code, 503)
+            self.assertEqual(self.client.get("/detail/1").status_code, 503)
+
+    def test_forbidden_model_suggests_checking_permissions(self):
+        self.app.config["ANSWER_TASK_GENERATOR"] = lambda _: Outcome(
+            "rag-v2", "sample", error="http_error", http_status=403)
+        failed = self.wait_for(self.submit("权限测试").json, "failed")
+        self.assertIn("模型权限", failed["message"])
 
     def test_e03_refresh_while_waiting_restores_identity(self):
         release = Event()

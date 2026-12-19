@@ -19,6 +19,11 @@ TASK_MESSAGES = {
     "internal": "生成过程发生错误。可以重新生成或填写人工解答。",
 }
 STATE_BY_OUTCOME = {"answered": "review"}
+BASIS_LABELS = {
+    "notes": "本地知识库",
+    "general": "模型通用知识",
+    "mixed": "本地知识库 + 模型通用知识",
+}
 VISIBLE_TASK = "(status IN ('waiting','processing') OR updated_at >= datetime('now', '-7 days'))"
 
 
@@ -49,6 +54,8 @@ def init_answer_tasks(app):
                 UNIQUE (owner, request_key)
             )
         """)
+        if "metrics" not in {col["name"] for col in conn.execute("PRAGMA table_info(answer_task)")}:
+            conn.execute("ALTER TABLE answer_task ADD COLUMN metrics TEXT")
         conn.execute("""
             UPDATE answer_task SET status='failed', error='interrupted', updated_at=CURRENT_TIMESTAMP
             WHERE status IN ('waiting', 'processing')
@@ -60,7 +67,16 @@ def install_worker(app):
     app.extensions["answer_task_executor"] = ThreadPoolExecutor(max_workers=2, thread_name_prefix="course-answer")
 
 
+def _expire_stalled(conn):
+    # Allow two 20-second calls plus queue/IO margin. Late writes require an active state.
+    conn.execute("""
+        UPDATE answer_task SET status='failed', error='timeout', updated_at=CURRENT_TIMESTAMP
+        WHERE status IN ('waiting','processing') AND updated_at <= datetime('now','-60 seconds')
+    """)
+
+
 def _prune(conn):
+    _expire_stalled(conn)
     conn.execute("""
         DELETE FROM answer_task
         WHERE status NOT IN ('waiting', 'processing') AND updated_at < datetime('now', '-7 days')
@@ -69,7 +85,8 @@ def _prune(conn):
 
 def _task(conn, owner, task_id):
     row = conn.execute(
-        f"SELECT * FROM answer_task WHERE owner=? AND id=? AND {VISIBLE_TASK}", (owner, task_id)
+        f"""SELECT *, updated_at <= datetime('now','-60 seconds') AS overdue
+            FROM answer_task WHERE owner=? AND id=? AND {VISIBLE_TASK}""", (owner, task_id)
     ).fetchone()
     if row is None:
         raise TaskError("此任务不存在、已过期或属于另一个浏览器。请重新提交题目。", 404)
@@ -79,16 +96,22 @@ def _task(conn, owner, task_id):
 def _view(row):
     return {
         "id": row["id"], "parent_id": row["parent_id"], "question": row["question"],
+        "from_image": row["original_mode"] == "image",
         "status": row["status"], "answer": row["answer"] or "",
         "steps": json.loads(row["steps"] or "[]"), "evidence": json.loads(row["evidence"] or "[]"),
         "error": row["error"], "message": TASK_MESSAGES.get(row["error"], ""),
         "record_id": row["record_id"], "created_at": row["created_at"],
+        "metrics": json.loads(row["metrics"] or "null"),
     }
 
 
 def get_task(app, owner, task_id):
-    with closing(get_db(app)) as conn:
-        return _view(_task(conn, owner, task_id))
+    with closing(get_db(app)) as conn, conn:
+        row = _task(conn, owner, task_id)
+        if row["status"] in ACTIVE and row["overdue"]:
+            _expire_stalled(conn)
+            row = _task(conn, owner, task_id)
+        return _view(row)
 
 
 def recent_tasks(app, owner):
@@ -100,7 +123,7 @@ def recent_tasks(app, owner):
 
 
 def create_task(app, owner, key, question, mode, parent_id=None):
-    status = "waiting" if mode == "ai" else "manual"
+    status = "manual" if mode == "manual" else "waiting"
     with closing(get_db(app)) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
         _prune(conn)
@@ -115,7 +138,7 @@ def create_task(app, owner, key, question, mode, parent_id=None):
             parent = _task(conn, owner, parent_id)
             if parent["status"] not in RETRYABLE:
                 raise TaskError("请先取消正在生成的任务，或返回上传页开始新题。")
-        if mode == "ai":
+        if status == "waiting":
             active = conn.execute(
                 "SELECT COUNT(*) FROM answer_task WHERE status IN ('waiting','processing')"
             ).fetchone()[0]
@@ -136,18 +159,21 @@ def create_task(app, owner, key, question, mode, parent_id=None):
     return result
 
 
-def _complete(app, task_id, status, *, error=None, answer=None, steps=None, citations=None, expected="processing"):
+def _complete(app, task_id, status, *, error=None, answer=None, steps=None, citations=None,
+              metrics=None, expected="processing"):
     with closing(get_db(app)) as conn, conn:
+        _expire_stalled(conn)
         updated = conn.execute("""
-            UPDATE answer_task SET status=?, error=?, answer=?, steps=?, evidence=?, updated_at=CURRENT_TIMESTAMP
+            UPDATE answer_task SET status=?, error=?, answer=?, steps=?, evidence=?, metrics=?, updated_at=CURRENT_TIMESTAMP
             WHERE id=? AND status=?
         """, (status, error, answer, json.dumps(steps or [], ensure_ascii=False),
-              json.dumps(citations or [], ensure_ascii=False), task_id, expected))
+              json.dumps(citations or [], ensure_ascii=False), json.dumps(metrics), task_id, expected))
         return updated.rowcount == 1
 
 
 def _generate(app, task_id, question):
     with closing(get_db(app)) as conn, conn:
+        _expire_stalled(conn)
         claimed = conn.execute("""
             UPDATE answer_task SET status='processing', updated_at=CURRENT_TIMESTAMP
             WHERE id=? AND status='waiting'
@@ -159,7 +185,9 @@ def _generate(app, task_id, question):
         generator = app.config.get("ANSWER_TASK_GENERATOR") or answer_course_question
         result = generator(question)
         status = "failed" if result.error else STATE_BY_OUTCOME.get(result.status, result.status)
-        accepted = _complete(app, task_id, status, error=result.error or None,
+        metrics = dict(model=result.model, basis=result.basis, elapsed_ms=result.elapsed_ms, calls=result.calls,
+                       total_tokens=result.usage.get("total_tokens"), http_status=result.http_status)
+        accepted = _complete(app, task_id, status, error=result.error or None, metrics=metrics,
                              answer=result.answer, steps=result.steps, citations=result.citations)
         logger.info("答疑任务 task_id=%s accepted=%s %s", task_id, accepted,
                     json.dumps(result.trace(), ensure_ascii=False))
@@ -196,7 +224,13 @@ def save_task(app, owner, task_id, answer, steps):
         edited = not manual and (answer != row["answer"] or steps != original_steps)
         evidence = json.loads(row["evidence"] or "[]")
         label = "人工解答" if manual else "AI 草稿经人工编辑" if edited else "已核阅的 AI 解答"
+        metrics = json.loads(row["metrics"] or "null") or {}
+        if metrics.get("model") == "local-arithmetic":
+            label = "本地计算经人工编辑" if edited else "已核阅的本地计算"
         content = f"{answer}\n\n来源标记：{label}"
+        basis = BASIS_LABELS.get(metrics.get("basis"))
+        if basis:
+            content += f"\n原草稿依据：{basis}"
         if evidence:
             heading = "原 AI 草稿引用（未用于核验人工改动）" if edited else "引用依据"
             content += "\n\n" + heading + "\n" + "\n".join(
@@ -204,7 +238,7 @@ def save_task(app, owner, task_id, answer, steps):
             )
         record_id = insert_text_exchange(conn, row["question"], content,
                                          json.dumps(steps, ensure_ascii=False),
-                                         None if manual or edited else 0.9, False)
+                                         None, False, input_type="image" if row["original_mode"] == "image" else "text")
         conn.execute("""
             UPDATE answer_task SET status='saved', record_id=?, answer=NULL, steps=NULL, evidence=NULL,
             updated_at=CURRENT_TIMESTAMP WHERE id=?

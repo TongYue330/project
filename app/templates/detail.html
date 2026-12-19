@@ -5,7 +5,8 @@
 {% else %}
 <h2>解答结果</h2>
 <h3>题目：</h3>
-<p>{{ data.question.content }}</p>
+{% if data.question.input_type == 'image' and data.question.content %}<p class="hint">图片识别后提交的题目文字</p>{% endif %}
+<p class="answer-content">{{ data.question.content or '图片题目' }}</p>
 
 <h3>解答：</h3>
 {% if data.answer %}
@@ -19,6 +20,9 @@
 {% else %}
     <p>暂无解答</p>
 {% endif %}
-<a href="{{ url_for('main.index') }}">返回首页</a>
+<div class="task-actions">
+    <a class="btn" href="{{ url_for('main.upload') }}">继续提问</a>
+    <a href="{{ url_for('main.history') }}">返回历史记录</a>
+</div>
 {% endif %}
 {% endblock %}

@@ -123,7 +123,7 @@ def query_history(arguments: Mapping[str, Any], db_path: Path = DEFAULT_DB, allo
     sql = f"""
         SELECT q.id, q.content AS question, q.input_type, q.created_at,
                a.content AS answer, a.confidence, a.is_low_confidence
-        FROM question q LEFT JOIN answer a ON a.question_id = q.id
+        FROM question q LEFT JOIN answer a ON a.id = (SELECT MAX(id) FROM answer WHERE question_id = q.id)
         {where}
         ORDER BY q.created_at DESC, q.id DESC LIMIT ?
     """

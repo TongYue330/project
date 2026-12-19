@@ -5,3 +5,9 @@ __pycache__/
 *.pyc
 data/app.db
 data/uploads/
+data/demo/
+logs/
+对话交接-*.md
+.venv/
+*.db*
+*.log

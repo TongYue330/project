@@ -78,9 +78,9 @@ def save_text_exchange(app, question, answer, steps_json, confidence, low_confid
         return insert_text_exchange(conn, question, answer, steps_json, confidence, low_confidence)
 
 
-def insert_text_exchange(conn, question, answer, steps_json, confidence, low_confidence):
+def insert_text_exchange(conn, question, answer, steps_json, confidence, low_confidence, *, input_type="text"):
     cursor = conn.execute(
-        'INSERT INTO question (input_type, content) VALUES (?, ?)', ('text', question)
+        'INSERT INTO question (input_type, content) VALUES (?, ?)', (input_type, question)
     )
     question_id = cursor.lastrowid
     conn.execute(
@@ -92,32 +92,24 @@ def insert_text_exchange(conn, question, answer, steps_json, confidence, low_con
 
 
 def list_questions_with_answers(app):
-    try:
-        conn = get_db(app)
+    with closing(get_db(app)) as conn:
         cursor = conn.cursor()
         cursor.execute('''
-            SELECT q.id, q.input_type, q.content, q.created_at,
+            SELECT q.id, q.input_type, q.content, datetime(q.created_at, 'localtime') AS created_at,
                    a.content AS answer_content, a.is_low_confidence
             FROM question q
-            LEFT JOIN answer a ON a.question_id = q.id
-            ORDER BY q.created_at DESC
+            LEFT JOIN answer a ON a.id = (SELECT MAX(id) FROM answer WHERE question_id = q.id)
+            ORDER BY q.created_at DESC, q.id DESC
         ''')
-        rows = [dict(row) for row in cursor.fetchall()]
-        conn.close()
-        return rows
-    except sqlite3.Error as e:
-        logger.error(f'数据库读取失败：{e}')
-        return []
+        return [dict(row) for row in cursor.fetchall()]
 
 
 def get_question_detail(app, question_id):
-    try:
-        conn = get_db(app)
+    with closing(get_db(app)) as conn:
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM question WHERE id = ?', (question_id,))
         q = cursor.fetchone()
         if not q:
-            conn.close()
             return None
 
         cursor.execute(
@@ -125,12 +117,8 @@ def get_question_detail(app, question_id):
             (question_id,)
         )
         a = cursor.fetchone()
-        conn.close()
 
         return {
             'question': dict(q),
             'answer': dict(a) if a else None
         }
-    except sqlite3.Error as e:
-        logger.error(f'查询详情失败：question_id={question_id}, error={e}')
-        return None

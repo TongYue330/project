@@ -5,7 +5,7 @@ import os
 def create_app():
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
-    app.config['SECRET_KEY'] = 'course-project-dev-key'
+    app.config['SECRET_KEY'] = os.urandom(32)
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     app.config['DATABASE'] = os.path.join(base_dir, 'data', 'app.db')
     app.config['UPLOAD_FOLDER'] = os.path.join(base_dir, 'data', 'uploads')

@@ -8,10 +8,11 @@
 <section id="answer-task" data-api="{{ url_for('answer_tasks.task_status', task_id=task.id) }}"
       data-create="{{ url_for('answer_tasks.new_task') }}">
     <h2>答疑任务</h2>
+    {% if task.from_image %}<p class="hint">图片识别题目 · 解答基于下方核对后的文字</p>{% endif %}
     <p id="task-question" class="answer-content">{{ task.question }}</p>
-    <p class="hint">任务编号 {{ task.id }}</p>
     <div id="task-state" class="task-state" role="status" aria-live="polite">
         <strong id="task-label">{{ task.label }}</strong>
+        <span class="hint" id="metrics"></span>
         <p id="task-message" class="answer-content">{{ task.message }}</p>
     </div>
     <p id="task-error" class="error" role="alert"></p>
@@ -20,7 +21,7 @@
         <h3 id="evidence-heading" hidden>AI 草稿引用</h3>
         <ul id="evidence" class="task-list" hidden></ul>
         <label for="answer">解答正文</label>
-        <textarea id="answer" rows="5" maxlength="4000"></textarea>
+        <textarea id="answer" rows="3" maxlength="4000"></textarea>
         <label for="steps">解题步骤（选填，每行一步）</label>
         <textarea id="steps" rows="4" maxlength="2500"></textarea>
         <p class="hint">确认后，本题及当前正文、步骤会新增一条本机历史记录。可先返回或取消任务。</p>
@@ -39,6 +40,7 @@
         <a class="btn" id="saved-record" hidden>查看已保存解答</a>
         <a href="{{ url_for('main.upload') }}">返回上传题目</a>
     </div>
+    <p class="hint">任务编号 {{ task.id }}</p>
 </section>
 <script type="application/json" id="initial-task">{{ task | tojson }}</script>
 <script src="{{ url_for('static', filename='js/answer_tasks.js') }}" defer></script>

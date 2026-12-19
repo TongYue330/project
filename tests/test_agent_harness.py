@@ -30,6 +30,17 @@ class AgentHarnessTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_multiple_answers_count_question_once_using_latest(self):
+        conn = sqlite3.connect(self.db)
+        try:
+            conn.execute("INSERT INTO answer(id,question_id,content) VALUES(3,1,'新回答')")
+            conn.commit()
+        finally:
+            conn.close()
+        result = query_history({"limit": 20}, self.db, self.db)
+        self.assertEqual(len(result["records"]), 2)
+        self.assertIn("新回答", [r["answer"] for r in result["records"]])
+
     def harness(self, model, confirm=None, **kwargs):
         return Harness(db_path=self.db, run_log=self.log, **kwargs).run("统计历史答疑记录", model, confirm=confirm)
 
